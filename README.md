@@ -85,3 +85,9 @@ python -m unittest discover -s tests -v
 These checks generate real projects in temporary directories and cover both
 starters, optional app combinations, agent scaffolding and Blob URL validation.
 Follow the generated README to run a generated project's tests.
+
+The template's GitHub workflow also installs and checks freshly generated DS
+projects with both apps enabled and with both disabled. Generated DS projects
+include their own test and lint workflow, a JUnit summary, an issue form, a PR
+template and a label setup command. The generated README explains the repository
+conventions and the relationship to Shortcut.

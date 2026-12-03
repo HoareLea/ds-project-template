@@ -64,6 +64,7 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
+test-results/
 .ruff_cache/
 cover/
 

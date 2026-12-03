@@ -27,6 +27,53 @@ distribution. `make clean` removes local build and test caches.
 Keep shared code in `src/{{ cookiecutter.package_name }}/`. Use notebooks for
 exploration and communication, then move reusable logic into the package.
 
+## Issues, branches and pull requests
+
+Use Shortcut for team planning and delivery status. Track assignable repository
+work in GitHub Issues using the provided form. Record the outcome or question,
+completion criteria and parent Shortcut link where relevant. Assign the issue
+when somebody picks it up. An investigation can close with a documented finding.
+
+The team labels are defined in `.github/labels.json`. Create or edit them under
+GitHub's Issues → Labels, or install the GitHub CLI, sign in and run the setup
+command from your new repository after configuring its GitHub remote:
+
+```bash
+gh auth login
+uv run --locked python scripts/setup_github_labels.py
+```
+
+The command creates or updates the four labels in that file. Use `bug` and
+`investigation` where helpful, `blocked` while an action or dependency holds up
+work, and `priority: high` for exceptions. Ordinary work needs no priority label.
+Use the assignee, open/closed state and linked PR to follow progress. The issue
+form records the issue content; labels are selected in GitHub or supplied by the
+agent creating the issue.
+
+For analyses and shared experiments, use short branches and reviewed PRs into
+`main`. For deployed products, integrate feature PRs into `dev`, then promote
+through a release PR into `main`. Create production hotfixes from `main` and
+merge the fix back into `dev`.
+
+Link each implementing PR to its GitHub issue and record verification using the
+PR template. `Closes #123` closes an issue when the PR merges into the default
+branch. A feature PR into `dev` should reference the issue and state whether it
+finishes at integration or release. Close it manually at integration when that
+is the agreed completion point, or close it through the release PR into `main`.
+
+## Pull request checks
+
+The Project checks workflow runs tests, lint and formatting on PRs to `main` or
+`dev`, and on pushes to those branches. Run `make setup` and commit `uv.lock`
+before the first push so CI can install the same dependencies as local work.
+Tests should use fixtures and synthetic data that can run without cloud credentials.
+
+The PR shows the Tests and lint check. Its Details link opens the workflow run,
+where the summary shows passed, failed and skipped counts plus failing test names.
+The JUnit report is retained for seven days. A failing test fails the check.
+Container build and deployment workflows can be added when the project has a
+deployable service.
+
 ## Project structure
 
 - `src/{{ cookiecutter.package_name }}/` contains reusable Python code.

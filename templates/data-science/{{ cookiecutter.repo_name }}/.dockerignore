@@ -6,6 +6,7 @@ data/
 models/
 __pycache__/
 .pytest_cache/
+test-results/
 .ruff_cache/
 *.egg-info/
 build/

@@ -3,10 +3,13 @@
 import ast
 import itertools
 import json
+import os
+import runpy
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
 from click.testing import CliRunner
@@ -241,6 +244,85 @@ class GenerationTests(unittest.TestCase):
                 self.assertEqual(
                     result.stdout.strip(), f"docker stop {project.name}_{image}"
                 )
+
+    def test_github_workflow_expressions_survive_generation_without_agents(self):
+        project = self.generate(
+            "templates/data-science", include_agent_scaffolding="no"
+        )
+        source = (
+            REPOSITORY
+            / "templates/data-science/{{ cookiecutter.repo_name }}"
+            / ".github/workflows/checks.yml"
+        )
+        generated = (project / ".github/workflows/checks.yml").read_text()
+
+        self.assertEqual(generated, source.read_text())
+        self.assertIn("${{ github.ref }}", generated)
+        workflow = yaml.load(generated, Loader=yaml.BaseLoader)
+        self.assertEqual(workflow["on"]["pull_request"]["branches"], ["main", "dev"])
+        self.assertTrue((project / ".github/ISSUE_TEMPLATE/work.yml").is_file())
+
+    def test_label_setup_uses_the_same_vocabulary_on_repeated_runs(self):
+        project = self.generate("templates/data-science")
+        labels = json.loads((project / ".github/labels.json").read_text())
+        script = runpy.run_path(str(project / "scripts/setup_github_labels.py"))
+
+        with patch("subprocess.run") as run:
+            script["main"]()
+            script["main"]()
+
+        self.assertEqual(run.call_count, len(labels) * 2)
+        self.assertEqual(
+            run.call_args_list[: len(labels)], run.call_args_list[len(labels) :]
+        )
+        for call, label in zip(run.call_args_list, labels):
+            self.assertEqual(call.args[0][:4], ["gh", "label", "create", label["name"]])
+            self.assertIn("--force", call.args[0])
+            self.assertEqual(call.kwargs["cwd"], project)
+            self.assertTrue(call.kwargs["check"])
+
+    def test_ci_summary_counts_failures_errors_and_skips(self):
+        project = self.generate("templates/data-science")
+        workflow = yaml.safe_load(
+            (project / ".github/workflows/checks.yml").read_text()
+        )
+        summary_step = next(
+            step
+            for step in workflow["jobs"]["checks"]["steps"]
+            if step.get("name") == "Summarise tests"
+        )
+        reports = project / "test-results"
+        reports.mkdir()
+        (reports / "junit.xml").write_text(
+            "<testsuites><testsuite>"
+            '<testcase classname="suite" name="passed" />'
+            '<testcase classname="suite" name="failed"><failure /></testcase>'
+            '<testcase classname="suite" name="error"><error /></testcase>'
+            '<testcase classname="suite" name="skipped"><skipped /></testcase>'
+            "</testsuite></testsuites>"
+        )
+        summary = project / "summary.md"
+        environment = dict(os.environ, GITHUB_STEP_SUMMARY=str(summary))
+        subprocess.run(
+            ["bash", "-c", summary_step["run"]],
+            cwd=project,
+            env=environment,
+            check=True,
+        )
+        output = summary.read_text()
+        self.assertIn("| 1 | 2 | 1 | 4 |", output)
+        self.assertIn("suite.failed", output)
+        self.assertIn("suite.error", output)
+
+        (reports / "junit.xml").unlink()
+        summary.unlink()
+        subprocess.run(
+            ["bash", "-c", summary_step["run"]],
+            cwd=project,
+            env=environment,
+            check=True,
+        )
+        self.assertIn("Pytest produced no report", summary.read_text())
 
 
 if __name__ == "__main__":

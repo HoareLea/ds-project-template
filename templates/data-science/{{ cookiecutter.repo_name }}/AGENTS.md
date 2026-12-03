@@ -43,7 +43,8 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 
 ## Task tracking
 
-- Use the configured issue tracker for backlog, prioritization, PRDs, and durable implementation tickets.
+- Use Shortcut for team planning and delivery status, and GitHub Issues for assignable repository work.
+- Follow `.github/ISSUE_TEMPLATE/work.yml` and `.github/labels.json` when creating issues, including through optional skills. Link implementation PRs to their issues using the PR template.
 - Use `tasks/todo.md` only as an ephemeral session scratchpad for substantial work in progress.
 - Read relevant ADRs in `docs/adr/` before changing architecture, public interfaces, data contracts, modelling assumptions, workflow patterns, or other areas where prior decisions may constrain the change.
 - Add durable architectural, product, modelling, data, or workflow decisions as ADRs in `docs/adr/`.

@@ -54,7 +54,7 @@ build:
 	uv build
 
 clean:
-	rm -rf .pytest_cache .ruff_cache build dist
+	rm -rf .pytest_cache .ruff_cache test-results build dist
 
 {% if cookiecutter.include_streamlit_app|lower in ['yes', 'y'] -%}
 
