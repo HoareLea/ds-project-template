@@ -1,25 +1,13 @@
 [project]
-name = "{{ cookiecutter.package_name }}"
+name = {{ cookiecutter.package_name | tojson }}
 version = "0.0.1"
-description = "{{ cookiecutter.description }}"
-authors = [{ name = "{{ cookiecutter.author_name }}" }]
+description = {{ cookiecutter.description | tojson }}
+authors = [{ name = {{ cookiecutter.author_name | tojson }} }]
 requires-python = ">={{ cookiecutter.minimum_python_version }}"
 dependencies = [
 
-  # Global dependencies
   "python-dotenv",
   "PyYAML",
-
-  # Conditional dependencies
-  {% if cookiecutter.azure_ml_project|lower in ['yes', 'y'] -%}
-  "azure-ai-ml",
-  "azure-identity",
-  {% endif -%}
-  {% if cookiecutter.database_type == 'postgres' -%}
-  "psycopg2-binary",
-  {% elif cookiecutter.database_type == 'mysql' -%}
-  "mysql-connector-python",
-  {% endif -%}
 ]
 
 [dependency-groups]

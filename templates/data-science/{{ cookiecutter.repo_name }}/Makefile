@@ -6,9 +6,6 @@ SHELL := /bin/bash
 setup:
 	# Initialise git
 	git init
-	
-	# Install uv globally
-	curl -LsSf https://astral.sh/uv/install.sh | sh
 
 	# Create a virtual environment and install dependencies (dev installed by default)
 	uv sync --all-extras
@@ -16,22 +13,6 @@ setup:
 	# Install pre-commit hooks
 	source .venv/bin/activate && pre-commit install
 
-{% if cookiecutter.azure_ml_project|lower in ['yes', 'y'] -%}
-
-.PHONY: data-sync-raw
-data-sync-raw:
-	python -m {{cookiecutter.package_name}}.utils.azure_ml {{cookiecutter.package_name}}-raw $(version) data/01_raw/
-
-.PHONY: aml-env-build
-aml-env-build:
-	docker build -f azureml/Dockerfile -t {{cookiecutter.repo_name}}_env .
-
-.PHONY: aml-env-push
-aml-env-push:
-	docker tag {{cookiecutter.repo_name}}_env ${CONTAINER_REGISTRY}/{{cookiecutter.repo_name}}_env:1
-	docker push ${CONTAINER_REGISTRY}/{{cookiecutter.repo_name}}_env:1
-
-{% endif -%}
 {% if cookiecutter.include_streamlit_app|lower in ['yes', 'y'] -%}
 
 .PHONY: streamlit-build
@@ -68,11 +49,10 @@ clean:
 	docker system prune
 
 .PHONY: test
-test: install
+test:
 	uv run pytest
 
 .PHONY: ruff
 ruff:
 	# Run ruff
 	uv run ruff format
-	

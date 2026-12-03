@@ -1,0 +1,192 @@
+"""Exercise both starters through Cookiecutter's normal generation entry points."""
+
+import ast
+import itertools
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+from click.testing import CliRunner
+from cookiecutter.cli import main
+from cookiecutter.exceptions import FailedHookException
+from cookiecutter.main import cookiecutter
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+
+
+class GenerationTests(unittest.TestCase):
+    def setUp(self):
+        temporary_directory = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary_directory.cleanup)
+        self.temporary_root = Path(temporary_directory.name)
+        self.config = {
+            "cookiecutters_dir": str(self.temporary_root / "cache"),
+            "replay_dir": str(self.temporary_root / "replay"),
+        }
+
+    def generate(self, directory=None, **context):
+        output = tempfile.TemporaryDirectory(dir=self.temporary_root)
+        self.addCleanup(output.cleanup)
+        return Path(
+            cookiecutter(
+                str(REPOSITORY),
+                directory=directory,
+                no_input=True,
+                extra_context=context,
+                output_dir=output.name,
+                default_config=self.config,
+            )
+        )
+
+    def assert_rendered_python(self, project):
+        for path in project.rglob("*.py"):
+            with self.subTest(file=path.relative_to(project)):
+                ast.parse(path.read_text())
+
+    def test_root_defaults_to_data_science(self):
+        project = self.generate(project_name="Example Analysis")
+
+        self.assertEqual(project.name, "example_analysis")
+        self.assertEqual((project / ".python-version").read_text().strip(), "3.14")
+        self.assertTrue((project / "src/example_analysis").is_dir())
+        self.assertTrue((project / "AGENTS.md").is_file())
+        self.assertTrue((project / "tests/test_utils.py").is_file())
+        self.assertFalse((project / "app_streamlit").exists())
+        self.assertFalse((project / "app_fastapi").exists())
+        self.assertFalse((project / "assets").exists())
+        self.assertFalse((project / ".streamlit").exists())
+        self.assertFalse((project / "azureml").exists())
+        self.assertFalse((project / "src/example_analysis/utils/azure_ml.py").exists())
+        self.assertFalse((project / "src/example_analysis/utils/db.py").exists())
+        self.assertNotIn("azure-ai-ml", (project / "pyproject.toml").read_text())
+        self.assertEqual(
+            yaml.safe_load((project / "conf/storage.yaml").read_text()),
+            {"blob_project_url": ""},
+        )
+        for stage in ("01_raw", "02_intermediate", "03_model_input", "04_model_output"):
+            self.assertTrue((project / "data" / stage / ".gitkeep").is_file())
+        self.assert_rendered_python(project)
+
+    def test_app_and_agent_options_are_independent(self):
+        for streamlit, fastapi, agents in itertools.product(("no", "yes"), repeat=3):
+            with self.subTest(streamlit=streamlit, fastapi=fastapi, agents=agents):
+                project = self.generate(
+                    "templates/data-science",
+                    include_streamlit_app=streamlit,
+                    include_fastapi_app=fastapi,
+                    include_agent_scaffolding=agents,
+                )
+                self.assertEqual(
+                    (project / "app_streamlit").exists(), streamlit == "yes"
+                )
+                self.assertEqual((project / "assets").exists(), streamlit == "yes")
+                self.assertEqual((project / ".streamlit").exists(), streamlit == "yes")
+                self.assertEqual((project / "app_fastapi").exists(), fastapi == "yes")
+                for name in ("AGENTS.md", "CONTEXT.md", "docs", "tasks"):
+                    self.assertEqual((project / name).exists(), agents == "yes")
+                readme = (project / "README.md").read_text()
+                self.assertEqual("## Streamlit" in readme, streamlit == "yes")
+                self.assertEqual("## FastAPI" in readme, fastapi == "yes")
+                self.assert_rendered_python(project)
+
+    def test_agent_only_accepts_a_language_agnostic_repo_name(self):
+        project = self.generate(
+            "templates/agent-only", project_name="Quick Try", repo_name="quick-try"
+        )
+
+        self.assertEqual(
+            {path.name for path in project.iterdir()}, {"README.md", "AGENTS.md"}
+        )
+        self.assertIn("# Quick Try", (project / "README.md").read_text())
+        config = json.loads(
+            (REPOSITORY / "templates/agent-only/cookiecutter.json").read_text()
+        )
+        self.assertEqual(set(config), {"project_name", "repo_name", "description"})
+
+    def test_interactive_selector_reaches_agent_only_without_ds_prompts(self):
+        config_file = self.temporary_root / "cookiecutter.yaml"
+        config_file.write_text(yaml.safe_dump(self.config))
+
+        result = CliRunner().invoke(
+            main,
+            [
+                str(REPOSITORY),
+                "--config-file",
+                str(config_file),
+                "--output-dir",
+                str(self.temporary_root / "output"),
+            ],
+            input="2\nQuick Try\nquick-try\nA small experiment.\n",
+        )
+
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertTrue((self.temporary_root / "output/quick-try/AGENTS.md").is_file())
+        self.assertNotIn("package_name", result.output)
+        self.assertNotIn("minimum_python_version", result.output)
+        self.assertNotIn("blob_project_url", result.output)
+
+    def test_blob_location_is_saved_in_project_configuration(self):
+        url = "https://team.blob.core.windows.net/shared/projects/example"
+        project = self.generate("templates/data-science", blob_project_url=url)
+
+        self.assertEqual(
+            yaml.safe_load((project / "conf/storage.yaml").read_text()),
+            {"blob_project_url": url},
+        )
+
+    def test_blob_urls_with_credentials_or_invalid_locations_fail(self):
+        invalid_urls = (
+            "https://team.blob.core.windows.net/shared/project?sig=secret",
+            "https://user:secret@team.blob.core.windows.net/shared/project",
+            "http://team.blob.core.windows.net/shared/project",
+            "https://team.blob.core.windows.net",
+            "https://team.blob.core.windows.net/shared/project#fragment",
+        )
+        for url in invalid_urls:
+            with self.subTest(url=url), self.assertRaises(FailedHookException):
+                self.generate("templates/data-science", blob_project_url=url)
+
+    def test_hyphenated_repo_derives_a_python_package_name(self):
+        project = self.generate("templates/data-science", repo_name="energy-analysis")
+
+        self.assertTrue((project / "src/energy_analysis").is_dir())
+        self.assert_rendered_python(project)
+
+    def test_python_version_is_consistent_across_project_and_containers(self):
+        for version in ("3.14", "3.13"):
+            with self.subTest(version=version):
+                project = self.generate(
+                    "templates/data-science",
+                    minimum_python_version=version,
+                    include_streamlit_app="yes",
+                    include_fastapi_app="yes",
+                )
+                self.assertEqual(
+                    (project / ".python-version").read_text().strip(), version
+                )
+                self.assertIn(
+                    f'requires-python = ">={version}"',
+                    (project / "pyproject.toml").read_text(),
+                )
+                for name in (
+                    "Dockerfile",
+                    "app_streamlit/Dockerfile",
+                    "app_fastapi/Dockerfile",
+                ):
+                    self.assertIn(
+                        f"FROM python:{version}-slim",
+                        (project / name).read_text(),
+                    )
+
+    def test_invalid_python_package_names_fail(self):
+        for package_name in ("with-hyphens", "class", "123example", 'bad"name'):
+            with self.subTest(name=package_name), self.assertRaises(
+                FailedHookException
+            ):
+                self.generate("templates/data-science", package_name=package_name)
+
+
+if __name__ == "__main__":
+    unittest.main()

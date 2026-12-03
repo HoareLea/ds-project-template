@@ -31,8 +31,6 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 - `notebooks/`: exploration and communication; refactor stable logic back into `src/`
 - `conf/`: versioned configuration
 - `data/`: local data split into raw, intermediate, model input, and model output stages
-{% if cookiecutter.azure_ml_project in ['yes', 'y', 'YES', 'Y'] %}- `azureml/`: Azure ML assets, environment setup, data registration, jobs, and pipeline-related scripts
-{% endif -%}
 - `models/`: trained artifacts or model summaries
 - `CONTEXT.md`: domain concepts, invariants, workflows, vocabulary, and data assumptions
 - `docs/adr/`: durable architectural, product, modelling, data, and workflow decisions
@@ -60,9 +58,6 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 - Keep documentation up to date when behavior, setup, commands, configuration, data assumptions, or user-facing workflows change.
 {% if cookiecutter.include_streamlit_app in ['yes', 'y', 'YES', 'Y'] %}- Keep Hoare Lea Streamlit styling, assets, and visual conventions intact when editing app code.
 {% endif -%}
-{% if cookiecutter.azure_ml_project in ['yes', 'y', 'YES', 'Y'] %}- For Azure ML work, keep workspace-specific settings in config or environment variables rather than hard-coding them in reusable modules.
-- Be careful with secrets passed to Azure ML command jobs; use Key Vault or managed identity patterns when secrets are involved.
-{% endif %}
 ## Risk notes
 
 - Do not commit `.env`, local data, secrets, credentials, or generated model artifacts unless the task explicitly requires it.

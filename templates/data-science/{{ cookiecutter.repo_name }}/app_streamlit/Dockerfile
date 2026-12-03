@@ -1,4 +1,4 @@
-FROM python:3.10-slim-bookworm
+FROM python:{{ cookiecutter.minimum_python_version }}-slim-bookworm
 
 # The installer requires curl (and certificates) to download the release archive
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates

@@ -1,0 +1,4 @@
+# Project-owned files in the team's Blob storage area.
+# Use a project prefix such as https://ACCOUNT.blob.core.windows.net/CONTAINER/projects/REPO.
+# Leave blank until a location is agreed. Keep credentials out of this file.
+blob_project_url: {{ cookiecutter.blob_project_url | tojson }}

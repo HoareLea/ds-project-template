@@ -43,13 +43,3 @@ CMD ["uvicorn", "app_fastapi.main:app", "--host", "0.0.0.0", "--port", "8000"]
 FROM base AS streamlit
 CMD ["streamlit", "run", "packages/app_streamlit/src/app_streamlit/app.py", "--server.port=8501"]
 {% endif -%}
-
-{% if cookiecutter.azure_ml_project|lower in ['yes', 'y'] -%}
-# ---------------------
-# AzureML Final
-# ---------------------
-# Create AzureML runtime
-FROM base AS azureml
-CMD ["bash"]
-{% endif -%}
-    
