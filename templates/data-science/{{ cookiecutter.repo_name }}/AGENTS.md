@@ -22,7 +22,7 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 
 - Treat `README.md` and `Makefile` as the source of truth for setup, test, lint, and run commands.
 - Document only non-obvious or project-specific commands here when they exist.
-- Prefer `make setup` for initial setup, `make test` for tests, and `uv run ...` for targeted Python commands unless the project documents a different workflow.
+- Prefer `make setup` for initial setup, `make check` for linting and tests, and `uv run --locked ...` for targeted Python commands unless the project documents a different workflow.
 
 ## Architecture
 
@@ -69,8 +69,8 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 Before saying done, run the most relevant subset of:
 
 ```bash
-make test
-uv build
+make check
+make build
 ```
 
 For linting or formatting, use the commands documented in this repo's `Makefile` and `README.md`.

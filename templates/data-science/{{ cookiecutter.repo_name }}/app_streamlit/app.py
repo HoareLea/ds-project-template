@@ -1,11 +1,12 @@
-import streamlit as st
 import os
+import warnings
+
+import streamlit as st
 from dotenv import load_dotenv
 from PIL import Image
-from {{ cookiecutter.package_name }}.utils.util import yaml2dict
 from utils import set_hl_styles
 
-import warnings
+from {{ cookiecutter.package_name }}.utils.util import yaml2dict
 
 warnings.filterwarnings("ignore")
 st.set_page_config(layout="wide")

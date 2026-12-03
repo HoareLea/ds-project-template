@@ -1,5 +1,6 @@
 import pytest
 import yaml
+
 from {{ cookiecutter.package_name }}.utils.util import yaml2dict
 
 
@@ -13,4 +14,3 @@ def test_yaml2dict(tmp_path, example_yaml):
     yaml.dump(example_yaml, open(fpath, "w"))
     conf = yaml2dict(fpath)
     assert conf == example_yaml
-

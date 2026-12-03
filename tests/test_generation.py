@@ -3,6 +3,7 @@
 import ast
 import itertools
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -186,6 +187,60 @@ class GenerationTests(unittest.TestCase):
                 FailedHookException
             ):
                 self.generate("templates/data-science", package_name=package_name)
+
+    def test_default_make_prints_help_without_initialising_a_project(self):
+        project = self.generate("templates/data-science")
+
+        result = subprocess.run(
+            ["make"], cwd=project, check=True, capture_output=True, text=True
+        )
+
+        self.assertIn("setup", result.stdout)
+        self.assertIn("check", result.stdout)
+        self.assertFalse((project / ".git").exists())
+        self.assertFalse((project / ".venv").exists())
+
+    def test_clean_removes_caches_and_preserves_project_data(self):
+        project = self.generate("templates/data-science")
+        preview = subprocess.run(
+            ["make", "--dry-run", "clean"],
+            cwd=project,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotIn("docker", preview.stdout)
+        for name in ("data/01_raw/keep.txt", "models/keep.bin"):
+            (project / name).write_text("keep this file")
+        for name in (".pytest_cache", ".ruff_cache", "build", "dist"):
+            (project / name).mkdir()
+            (project / name / "temporary.txt").write_text("cache")
+
+        subprocess.run(["make", "clean"], cwd=project, check=True, capture_output=True)
+
+        for name in ("data/01_raw/keep.txt", "models/keep.bin"):
+            self.assertEqual((project / name).read_text(), "keep this file")
+        for name in (".pytest_cache", ".ruff_cache", "build", "dist"):
+            self.assertFalse((project / name).exists())
+
+    def test_container_stop_commands_address_only_the_named_project_container(self):
+        project = self.generate(
+            "templates/data-science",
+            include_fastapi_app="yes",
+            include_streamlit_app="yes",
+        )
+        for command, image in (("kill-fastapi", "api"), ("kill-streamlit", "webapp")):
+            with self.subTest(command=command):
+                result = subprocess.run(
+                    ["make", "--dry-run", command],
+                    cwd=project,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(
+                    result.stdout.strip(), f"docker stop {project.name}_{image}"
+                )
 
 
 if __name__ == "__main__":

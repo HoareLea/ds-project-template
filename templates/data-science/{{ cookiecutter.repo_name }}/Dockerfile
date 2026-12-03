@@ -21,7 +21,7 @@ WORKDIR /app
 COPY . .
 
 # Create a venv and install dependencies
-RUN uv sync
+RUN uv sync --locked --no-dev --all-extras
 
 # Place executables in the environment at the front of the path
 ENV PATH="/app/.venv/bin:$PATH"
@@ -41,5 +41,5 @@ CMD ["uvicorn", "app_fastapi.main:app", "--host", "0.0.0.0", "--port", "8000"]
 # ---------------------
 # Create streamlit runtime
 FROM base AS streamlit
-CMD ["streamlit", "run", "packages/app_streamlit/src/app_streamlit/app.py", "--server.port=8501"]
+CMD ["streamlit", "run", "app_streamlit/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
 {% endif -%}

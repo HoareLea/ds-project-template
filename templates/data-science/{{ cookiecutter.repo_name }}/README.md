@@ -8,7 +8,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```bash
 make setup
-make test
+make check
 ```
 
 The project uses Python {{ cookiecutter.minimum_python_version }}, recorded in
@@ -16,8 +16,13 @@ The project uses Python {{ cookiecutter.minimum_python_version }}, recorded in
 interpreter when it creates the project environment.
 
 Setup initialises Git, installs the project and its selected extras in `.venv`,
-and installs the pre-commit hooks. Tests can also be run with `uv run pytest`.
-Run `uv build` to check that the Python package builds.
+and installs the pre-commit hooks. Commit the generated `uv.lock` with the project
+so everyone uses the same dependency versions. After changing dependencies, run
+`make sync` to update the environment and lockfile together.
+
+Run `make` for command help. `make test` runs pytest, `make lint` checks code and
+formatting, and `make check` runs both. `make build` creates a wheel and source
+distribution. `make clean` removes local build and test caches.
 
 Keep shared code in `src/{{ cookiecutter.package_name }}/`. Use notebooks for
 exploration and communication, then move reusable logic into the package.
@@ -68,9 +73,15 @@ Add source-specific connections only when the project needs them.
 
 ## Notebooks and code quality
 
-Pre-commit runs Ruff and strips notebook outputs. Run `uv run ruff check src tests`
-for linting and `uv run ruff format --check src tests` to check formatting.
-Use `make ruff` to format Python files.
+Pre-commit runs Ruff and strips notebook outputs using the versions installed
+from `uv.lock`. It also checks that the lockfile matches `pyproject.toml`.
+Use `make format` to apply lint fixes and formatting, and `make hooks` to run all
+hooks on tracked files. Hooks may update files, so review and stage those changes
+before retrying the commit. The existing `make ruff` command is an alias for
+`make format`.
+
+The starter notebook uses the project package and configuration. Add analysis
+libraries as needed, for example with `uv add pandas`.
 
 For automatic reloads in a notebook:
 
@@ -85,8 +96,9 @@ For automatic reloads in a notebook:
 uv run --extra streamlit streamlit run app_streamlit/app.py
 ```
 
-The app uses Hoare Lea styling and assets. A Dockerfile is available under
-`app_streamlit/` for later container deployment.
+The app uses Hoare Lea styling and assets. After `make setup`, use
+`make streamlit-build` and `make streamlit-run` to try its container. Stop it with
+`make streamlit-stop` or Ctrl+C. `make kill-streamlit` is an alias for the stop command.
 {% endif %}
 {% if cookiecutter.include_fastapi_app == 'yes' %}
 ## FastAPI
@@ -95,7 +107,14 @@ The app uses Hoare Lea styling and assets. A Dockerfile is available under
 uv run --extra api uvicorn app_fastapi.main:app --reload
 ```
 
-A Dockerfile is available under `app_fastapi/` for later container deployment.
+After `make setup`, use `make fastapi-build` and `make fastapi-run` to try its
+container on port 8000. Stop it with `make fastapi-stop` or Ctrl+C.
+`make kill-fastapi` is an alias for the stop command.
+{% endif %}
+{% if cookiecutter.include_fastapi_app == 'yes' or cookiecutter.include_streamlit_app == 'yes' %}
+Container builds use the committed lockfile. `.dockerignore` excludes local
+secrets, data, models and development caches from the build context. If a release
+bundles a model or other artefact, declare that specific build input explicitly.
 {% endif %}
 {% if cookiecutter.include_agent_scaffolding == 'yes' %}
 ## Working with agents

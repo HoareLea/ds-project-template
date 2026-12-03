@@ -1,9 +1,9 @@
-import numpy as np
-import streamlit as st
-import plotly.graph_objects as go
-import plotly.io as pio
 from typing import Iterable
 
+import numpy as np
+import plotly.graph_objects as go
+import plotly.io as pio
+import streamlit as st
 
 hl_colors = [
     "#343334",
