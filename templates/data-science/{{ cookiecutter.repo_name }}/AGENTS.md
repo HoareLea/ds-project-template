@@ -30,6 +30,7 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 - `tests/`: unit tests for code in `src/`
 - `notebooks/`: exploration and communication; refactor stable logic back into `src/`
 - `conf/`: versioned configuration
+- `docs/data.md`: project data setup, transfers and publication commands
 - `data/`: local data split into raw, intermediate, model input, and model output stages
 - `models/`: trained artifacts or model summaries
 - `CONTEXT.md`: domain concepts, invariants, workflows, vocabulary, and data assumptions
@@ -55,6 +56,7 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 - Keep reusable domain logic out of notebooks and app entry points when practical.
 - Prefer extending existing modules under `src/{{ cookiecutter.package_name }}/` before adding parallel helpers.
 - Treat raw data as immutable and keep transformations explicit in code.
+- Use `conf/storage.yaml` for the project Blob location and follow `docs/data.md` for container setup, transfers and versioned outputs.
 - Add or update tests for non-trivial behavior changes.
 - Keep documentation up to date when behavior, setup, commands, configuration, data assumptions, or user-facing workflows change.
 {% if cookiecutter.include_streamlit_app in ['yes', 'y', 'YES', 'Y'] %}- Keep Hoare Lea Streamlit styling, assets, and visual conventions intact when editing app code.

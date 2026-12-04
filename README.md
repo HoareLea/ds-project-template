@@ -49,13 +49,20 @@ also asks for the following:
 | `include_agent_scaffolding` | yes | AGENTS.md, CONTEXT.md, ADR template and optional session notes |
 | `include_streamlit_app` | no | Streamlit app with Hoare Lea branding |
 | `include_fastapi_app` | no | FastAPI app |
+| `include_reference_examples` | no | Worked Blob and Fabric examples with optional dependencies installed when used |
 | `blob_project_url` | Empty | HTTPS location for project-owned files, recorded in conf/storage.yaml |
 
-For Blob storage, use a project prefix such as
-`https://ACCOUNT.blob.core.windows.net/CONTAINER/projects/REPO`.
+For Blob storage, create one private container per project in the existing team
+account, then use its URL, for example
+`https://ttdvukwdevsthlemlshared.blob.core.windows.net/my-project`.
 The URL identifies a location and must exclude SAS tokens or credentials. It can
 remain empty until the project has an agreed storage location. Generation records
 the URL locally. The project owner arranges storage access separately.
+
+Generated data commands use Microsoft Entra authentication with your Azure CLI
+sign-in. IT must grant the team's Entra group Storage Blob Data Contributor on
+the project containers or the account. Account-level access covers new containers
+automatically. Container management permissions alone are insufficient.
 
 The Streamlit and FastAPI options are independent. The generated README describes
 only the selected apps. The previous `database_type` and `azure_ml_project` options
@@ -72,6 +79,24 @@ The optional `grill-me` skill helps clarify goals and tradeoffs. For ordinary is
 creation, ask the agent directly and point it at the repository's issue template
 and existing labels. `to-issues` can help split larger plans when configured to use
 the team's issue conventions.
+
+## Team documentation and technical guides
+
+The [live team documentation](https://tetratechincuk.sharepoint.com/:f:/r/teams/ProductInnovation603/Shared%20Documents/Forms/AllItems.aspx?id=%2Fteams%2FProductInnovation603%2FShared%20Documents%2FGeneral%2FData%20Team%20Projects&p=true&share=cgpO7LL8wZQMR65yFNyqSUBGEgUDATa0agjbdnc%2DWXVHxEZwPg)
+is maintained in SharePoint. Use it for the current team processes, briefs and
+project documents.
+
+Each generated DS project includes its own README and
+[data guide](<templates/data-science/{{ cookiecutter.repo_name }}/docs/data.md>)
+with repository commands, new-project Blob setup, and routine data transfers.
+These project instructions are included when agent scaffolding and reference
+examples are switched off.
+
+Choose `include_reference_examples=yes` to copy `examples/` into a DS project.
+The Blob example includes synthetic UTC/kWh data and a local transformation.
+The Fabric example queries the team's Gold SQL endpoint with Azure CLI credentials.
+They can also be adopted from the template later. Install the optional Fabric
+dependencies when trying or adopting that example.
 
 ## Check the template
 

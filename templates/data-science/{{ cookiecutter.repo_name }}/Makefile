@@ -3,7 +3,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help setup sync test lint format ruff check hooks build clean
+.PHONY: help setup sync test lint format ruff check hooks build clean data-list data-pull data-push
 
 help:
 	@printf '%s\n' \
@@ -15,7 +15,10 @@ help:
 		"check   Run linting and tests" \
 		"hooks   Run all pre-commit hooks on tracked files" \
 		"build   Build the Python wheel and source distribution" \
-		"clean   Remove local build and test caches"
+		"clean   Remove local build and test caches" \
+		"data-list   List the configured Blob project location" \
+		"data-pull   Download raw/ to data/01_raw/, or specify SOURCE=... DEST=..." \
+		"data-push   Upload SOURCE=<local path> to DEST=<project Blob path>"
 {% if cookiecutter.include_streamlit_app == 'yes' %}
 	@printf '%s\n' \
 		"streamlit-build / streamlit-run / streamlit-stop   Manage this project's Streamlit container"
@@ -55,6 +58,18 @@ build:
 
 clean:
 	rm -rf .pytest_cache .ruff_cache test-results build dist
+
+# Pass paths through the environment so shell characters remain literal.
+export SOURCE DEST
+
+data-list:
+	uv run --locked python scripts/blob.py list
+
+data-pull:
+	uv run --locked python scripts/blob.py pull
+
+data-push:
+	uv run --locked python scripts/blob.py push
 
 {% if cookiecutter.include_streamlit_app|lower in ['yes', 'y'] -%}
 

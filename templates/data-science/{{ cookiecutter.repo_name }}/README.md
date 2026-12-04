@@ -27,6 +27,20 @@ distribution. `make clean` removes local build and test caches.
 Keep shared code in `src/{{ cookiecutter.package_name }}/`. Use notebooks for
 exploration and communication, then move reusable logic into the package.
 
+For Blob data, `make data-list`, `make data-pull` and `make data-push` read the
+project location from `conf/storage.yaml` and reuse your Azure CLI sign-in.
+The team uses Microsoft Entra authentication. IT must grant your team group
+Storage Blob Data Contributor on the project container or account for read/write access.
+See [the data guide](docs/data.md) for first-time setup and transfer examples.
+
+## Team workflow and project locations
+
+Use the [live team documentation](https://tetratechincuk.sharepoint.com/:f:/r/teams/ProductInnovation603/Shared%20Documents/Forms/AllItems.aspx?id=%2Fteams%2FProductInnovation603%2FShared%20Documents%2FGeneral%2FData%20Team%20Projects&p=true&share=cgpO7LL8wZQMR65yFNyqSUBGEgUDATa0agjbdnc%2DWXVHxEZwPg)
+for current team processes, briefs and project documents. This README covers
+the repository's commands and technical conventions, and [docs/data.md](docs/data.md)
+contains project data instructions. Record this project's owner, Shortcut story
+and SharePoint folder here as they are agreed.
+
 ## Issues, branches and pull requests
 
 Use Shortcut for team planning and delivery status. Track assignable repository
@@ -80,6 +94,7 @@ deployable service.
 - `tests/` contains tests for the package.
 - `notebooks/` contains exploratory notebooks.
 - `conf/` contains version-controlled configuration, including `storage.yaml`.
+- `docs/data.md` contains data setup and transfer instructions for this project.
 - `data/01_raw/` contains local copies of original deliveries.
 - `data/02_intermediate/` contains disposable transformation results.
 - `data/03_model_input/` contains prepared model inputs.
@@ -103,8 +118,10 @@ deployable service.
 ## Project data
 
 The project Blob location is recorded in `conf/storage.yaml`. Agree a central
-location for project-owned files before sharing datasets.
-Keep credentials and SAS tokens out of
+location for project-owned files before sharing datasets. Follow
+[the project data guide](docs/data.md) to create a private container in
+`ttdvukwdevsthlemlshared`, sign in, fetch inputs and publish outputs. The routine
+workflow uses one copy command in each direction. Keep credentials and SAS tokens out of
 version-controlled configuration. Authenticate using your work identity when
 accessing storage from the VM.
 
@@ -112,6 +129,14 @@ Treat original deliveries as immutable. Work from local copies under `data/` and
 publish shared results under a new version. Local data, models and `.env` are
 ignored by Git. Keep source versions, units, timezones and transformation commands
 with the analysis so another analyst can reproduce it.
+
+{% if cookiecutter.include_reference_examples == 'yes' %}
+## Reference examples
+
+See [examples/README.md](examples/README.md) for the synthetic Blob walkthrough
+and a Fabric Gold query from the VM. Run examples from this repository's root.
+The Fabric dependencies are installed explicitly when that example is used.
+{% endif %}
 
 ## Local configuration
 

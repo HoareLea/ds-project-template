@@ -6,6 +6,7 @@
     "include_agent_scaffolding": ["yes", "no"],
     "include_streamlit_app": ["no", "yes"],
     "include_fastapi_app": ["no", "yes"],
+    "include_reference_examples": ["no", "yes"],
     "blob_project_url": "",
     "description": "A short description of the project.",
     "author_name": "Author Name",

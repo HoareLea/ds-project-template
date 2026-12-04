@@ -1,15 +1,19 @@
 """Exercise both starters through Cookiecutter's normal generation entry points."""
 
 import ast
+import csv
 import itertools
 import json
 import os
+import re
 import runpy
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import unquote, urlsplit
 
 import yaml
 from click.testing import CliRunner
@@ -57,9 +61,11 @@ class GenerationTests(unittest.TestCase):
         self.assertTrue((project / "src/example_analysis").is_dir())
         self.assertTrue((project / "AGENTS.md").is_file())
         self.assertTrue((project / "tests/test_utils.py").is_file())
+        self.assertTrue((project / "docs/data.md").is_file())
         self.assertFalse((project / "app_streamlit").exists())
         self.assertFalse((project / "app_fastapi").exists())
         self.assertFalse((project / "assets").exists())
+        self.assertFalse((project / "examples").exists())
         self.assertFalse((project / ".streamlit").exists())
         self.assertFalse((project / "azureml").exists())
         self.assertFalse((project / "src/example_analysis/utils/azure_ml.py").exists())
@@ -88,8 +94,9 @@ class GenerationTests(unittest.TestCase):
                 self.assertEqual((project / "assets").exists(), streamlit == "yes")
                 self.assertEqual((project / ".streamlit").exists(), streamlit == "yes")
                 self.assertEqual((project / "app_fastapi").exists(), fastapi == "yes")
-                for name in ("AGENTS.md", "CONTEXT.md", "docs", "tasks"):
+                for name in ("AGENTS.md", "CONTEXT.md", "docs/adr", "tasks"):
                     self.assertEqual((project / name).exists(), agents == "yes")
+                self.assertTrue((project / "docs/data.md").is_file())
                 readme = (project / "README.md").read_text()
                 self.assertEqual("## Streamlit" in readme, streamlit == "yes")
                 self.assertEqual("## FastAPI" in readme, fastapi == "yes")
@@ -144,6 +151,217 @@ class GenerationTests(unittest.TestCase):
             yaml.safe_load((project / "conf/storage.yaml").read_text()),
             {"blob_project_url": url},
         )
+
+    def test_blob_commands_use_configured_paths_and_skip_existing_files(self):
+        url = "https://team.blob.core.windows.net/shared/projects/example"
+        project = self.generate("templates/data-science", blob_project_url=url)
+        script = runpy.run_path(str(project / "scripts/blob.py"))
+        source = project / "data/04_model_output/a report.csv"
+        source.write_text("result")
+        cases = (
+            (["list"], ["azcopy", "list", url]),
+            (
+                ["pull"],
+                ["azcopy", "copy", f"{url}/raw", str(project / "data/01_raw")],
+            ),
+            (
+                [
+                    "pull",
+                    "--source",
+                    "processed/a table/v1.csv",
+                    "--dest",
+                    "data/03_model_input/a table.csv",
+                ],
+                [
+                    "azcopy",
+                    "copy",
+                    f"{url}/processed/a%20table/v1.csv",
+                    str(project / "data/03_model_input/a table.csv"),
+                ],
+            ),
+            (
+                [
+                    "push",
+                    "--source",
+                    "data/04_model_output/a report.csv",
+                    "--dest",
+                    "outputs/run-001/a report.csv",
+                ],
+                [
+                    "azcopy",
+                    "copy",
+                    str(source),
+                    f"{url}/outputs/run-001/a%20report.csv",
+                ],
+            ),
+        )
+        for arguments, expected in cases:
+            with self.subTest(arguments=arguments):
+                with patch.dict(os.environ, SOURCE="", DEST=""), patch(
+                    "subprocess.run"
+                ) as run:
+                    run.return_value.stdout = json.dumps(
+                        {"tenantId": "test-tenant", "user": {"type": "user"}}
+                    )
+                    script["main"](arguments)
+                self.assertEqual(
+                    run.call_args_list[0].args[0],
+                    ["az", "account", "show", "--output", "json"],
+                )
+                copy = run.call_args_list[1]
+                if arguments[0] != "list":
+                    expected += [
+                        "--recursive=true",
+                        "--as-subdir=false",
+                        "--overwrite=false",
+                    ]
+                self.assertEqual(copy.args[0], expected)
+                self.assertEqual(copy.kwargs["cwd"], project)
+                self.assertTrue(copy.kwargs["check"])
+                self.assertEqual(copy.kwargs["env"]["AZCOPY_AUTO_LOGIN_TYPE"], "AZCLI")
+                self.assertEqual(copy.kwargs["env"]["AZCOPY_TENANT_ID"], "test-tenant")
+
+    def test_blob_helper_uses_the_selected_managed_identity_without_a_tenant(self):
+        project = self.generate(
+            "templates/data-science",
+            blob_project_url="https://team.blob.core.windows.net/project",
+        )
+        script = runpy.run_path(str(project / "scripts/blob.py"))
+        identities = (
+            ({"name": "systemAssignedIdentity"}, None, None),
+            (
+                {
+                    "name": "userAssignedIdentity",
+                    "assignedIdentityInfo": "MSIClient-selected-client-id",
+                },
+                "AZCOPY_MSI_CLIENT_ID",
+                "selected-client-id",
+            ),
+            (
+                {
+                    "name": "userAssignedIdentity",
+                    "assignedIdentityInfo": "MSIResource-/subscriptions/example/identity",
+                },
+                "AZCOPY_MSI_RESOURCE_STRING",
+                "/subscriptions/example/identity",
+            ),
+        )
+        stale_settings = {
+            "SOURCE": "",
+            "DEST": "",
+            "AZCOPY_TENANT_ID": "stale-tenant",
+            "AZCOPY_MSI_CLIENT_ID": "stale-client",
+            "AZCOPY_MSI_OBJECT_ID": "stale-object",
+            "AZCOPY_MSI_RESOURCE_STRING": "stale-resource",
+        }
+        for identity, selector, value in identities:
+            with self.subTest(identity=identity):
+                with patch.dict(os.environ, stale_settings), patch(
+                    "subprocess.run"
+                ) as run:
+                    run.return_value.stdout = json.dumps(
+                        {"tenantId": "test-tenant", "user": identity}
+                    )
+                    script["main"](["list"])
+                environment = run.call_args.kwargs["env"]
+                self.assertEqual(environment["AZCOPY_AUTO_LOGIN_TYPE"], "MSI")
+                self.assertNotIn("AZCOPY_TENANT_ID", environment)
+                for setting in stale_settings:
+                    if setting.startswith("AZCOPY_MSI_"):
+                        if setting == selector:
+                            self.assertEqual(environment[setting], value)
+                        else:
+                            self.assertNotIn(setting, environment)
+
+        with patch.dict(os.environ, SOURCE="", DEST=""), patch("subprocess.run") as run:
+            run.return_value.stdout = json.dumps(
+                {
+                    "user": {
+                        "name": "userAssignedIdentity",
+                        "assignedIdentityInfo": "unknown",
+                    }
+                }
+            )
+            with self.assertRaisesRegex(ValueError, "client ID"):
+                script["main"](["list"])
+            self.assertEqual(run.call_count, 1)
+
+    def test_blob_helper_refuses_missing_config_or_paths_outside_the_project_prefix(
+        self,
+    ):
+        project = self.generate("templates/data-science")
+        script = runpy.run_path(str(project / "scripts/blob.py"))
+        config = project / "conf/storage.yaml"
+        with patch("subprocess.run") as run:
+            with self.assertRaisesRegex(ValueError, "Set blob_project_url"):
+                script["main"](["list"])
+            run.assert_not_called()
+
+        url = "https://team.blob.core.windows.net/shared/projects/example"
+        config.write_text(yaml.safe_dump({"blob_project_url": url}))
+        for source in (
+            "../other-project",
+            "/raw",
+            "raw/../other-project",
+            "https://other.blob.core.windows.net/container",
+            "raw/*",
+            "raw/file?sig=secret",
+        ):
+            with self.subTest(source=source), patch("subprocess.run") as run:
+                with self.assertRaisesRegex(ValueError, "relative Blob path"):
+                    script["main"](["pull", "--source", source, "--dest", "data/input"])
+                run.assert_not_called()
+
+        with patch.dict(os.environ, SOURCE="", DEST=""), patch("subprocess.run") as run:
+            with self.assertRaises(SystemExit):
+                script["main"](["push"])
+            with self.assertRaises(subprocess.CalledProcessError):
+                run.side_effect = subprocess.CalledProcessError(
+                    1, ["az", "account", "show"]
+                )
+                script["main"](["pull"])
+            self.assertEqual(run.call_count, 1)
+
+    def test_make_data_commands_pass_paths_without_shell_interpolation(self):
+        project = self.generate("templates/data-science")
+        tools = self.temporary_root / "bin"
+        tools.mkdir()
+        uv = tools / "uv"
+        uv.write_text(
+            f"#!{sys.executable}\n"
+            "import json, os, pathlib, sys\n"
+            "pathlib.Path('invocation.json').write_text(json.dumps({\n"
+            "    'arguments': sys.argv[1:],\n"
+            "    'source': os.environ.get('SOURCE'),\n"
+            "    'dest': os.environ.get('DEST'),\n"
+            "}))\n"
+        )
+        uv.chmod(0o755)
+        source = "data/a file'; touch should-not-exist; echo 'readings.csv"
+        destination = "outputs/run 001/readings.csv"
+        for action in ("list", "pull", "push"):
+            with self.subTest(action=action):
+                subprocess.run(
+                    [
+                        "make",
+                        f"data-{action}",
+                        f"SOURCE={source}",
+                        f"DEST={destination}",
+                    ],
+                    cwd=project,
+                    env=dict(os.environ, PATH=f"{tools}:{os.environ['PATH']}"),
+                    check=True,
+                    capture_output=True,
+                )
+                invocation = json.loads((project / "invocation.json").read_text())
+                self.assertEqual(
+                    invocation["arguments"],
+                    ["run", "--locked", "python", "scripts/blob.py", action],
+                )
+                self.assertEqual(invocation["source"], source)
+                if action != "list":
+                    self.assertEqual(invocation["dest"], destination)
+                self.assertFalse((project / "should-not-exist").exists())
 
     def test_blob_urls_with_credentials_or_invalid_locations_fail(self):
         invalid_urls = (
@@ -328,6 +546,104 @@ class GenerationTests(unittest.TestCase):
             check=True,
         )
         self.assertIn("Pytest produced no report", summary.read_text())
+
+    def test_reference_examples_can_be_added_without_agent_scaffolding(self):
+        project = self.generate(
+            "templates/data-science",
+            include_agent_scaffolding="no",
+            include_reference_examples="yes",
+        )
+
+        self.assertTrue((project / "examples/blob/readings.csv").is_file())
+        self.assertTrue((project / "examples/fabric/query_gold.py").is_file())
+        self.assertIn("## Reference examples", (project / "README.md").read_text())
+        self.assertNotIn("mssql-python", (project / "pyproject.toml").read_text())
+        self.assert_rendered_python(project)
+
+    def test_project_data_guide_is_self_contained_with_agent_scaffolding_disabled(self):
+        project = self.generate(
+            "templates/data-science",
+            include_agent_scaffolding="no",
+            include_reference_examples="yes",
+        )
+        markdown = "\n".join(path.read_text() for path in project.rglob("*.md"))
+        self.assertNotIn("github.com/HoareLea/data_team_projects", markdown)
+        self.assertTrue((project / "docs/data.md").is_file())
+        self.assertIn("docs/data.md", (project / "README.md").read_text())
+        for name in ("project_workflow.md", "data_on_vm.md"):
+            self.assertNotIn(f"ds-project-template/blob/main/docs/{name}", markdown)
+        for path in project.rglob("*.md"):
+            for link in re.findall(r"\[[^\]]+\]\(([^)]+)\)", path.read_text()):
+                target = urlsplit(link.strip("<>"))
+                if not target.scheme and target.path:
+                    self.assertTrue(
+                        (path.parent / unquote(target.path)).exists(),
+                        f"Broken link in {path.relative_to(project)}: {link}",
+                    )
+        for path in (
+            REPOSITORY / "README.md",
+            project / "README.md",
+        ):
+            content = path.read_text()
+            self.assertIn("https://tetratechincuk.sharepoint.com/", content)
+            self.assertIn("Data%20Team%20Projects", content)
+            self.assertNotIn("github.com/HoareLea/data_team_projects", content)
+
+    def test_blob_example_sums_energy_and_preserves_existing_output(self):
+        project = self.generate(
+            "templates/data-science", include_reference_examples="yes"
+        )
+        source = project / "examples/blob/readings.csv"
+        original_source = source.read_bytes()
+        output = project / "data/04_model_output/demo/total.csv"
+        command = [
+            sys.executable,
+            str(project / "examples/blob/process_readings.py"),
+            str(source),
+            str(output),
+        ]
+        subprocess.run(command, cwd=project, check=True, capture_output=True)
+        with output.open(newline="") as contents:
+            self.assertEqual(
+                list(csv.DictReader(contents)), [{"total_energy_kwh": "6.0"}]
+            )
+
+        original_output = output.read_bytes()
+        repeated = subprocess.run(
+            command, cwd=project, capture_output=True, check=False
+        )
+        self.assertNotEqual(repeated.returncode, 0)
+        self.assertEqual(output.read_bytes(), original_output)
+        self.assertEqual(source.read_bytes(), original_source)
+
+    def test_blob_example_rejects_invalid_inputs_before_writing(self):
+        project = self.generate(
+            "templates/data-science", include_reference_examples="yes"
+        )
+        invalid_inputs = (
+            "timestamp_utc,energy_kwh\n2026-01-01T00:00:00,1.0\n",
+            "timestamp_utc,energy_kwh\n2026-01-01T00:00:00+00:00,NaN\n",
+            "timestamp_utc,energy_kwh\n2026-01-01T00:00:00+00:00,-1\n",
+            "timestamp_utc,energy_kwh\n",
+        )
+        for index, contents in enumerate(invalid_inputs):
+            with self.subTest(index=index):
+                source = project / f"invalid-{index}.csv"
+                source.write_text(contents)
+                output = project / f"output-{index}.csv"
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(project / "examples/blob/process_readings.py"),
+                        str(source),
+                        str(output),
+                    ],
+                    cwd=project,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":
