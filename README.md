@@ -20,7 +20,7 @@ work develops.
 | Starter | Contents | Typical use |
 | --- | --- | --- |
 | Data science | Python package, uv, pytest, notebooks, ignored local data folders and optional apps and agent scaffolding | Analyses, modelling and projects that may grow into deployed tools |
-| Agent-only | README and language-agnostic AGENTS.md | Fast experiments using tools chosen for the project |
+| Agent-only | README, AGENTS.md, CONTEXT.md and tasks/lessons.md, with no language-specific tooling | Fast experiments using tools chosen for the project |
 
 Choose a starter directly when scripting or working from a local checkout:
 
@@ -64,9 +64,9 @@ have been retired. Existing generated projects retain their own code and setting
 ## Working with agents
 
 Keep AGENTS.md focused on repository commands, constraints and verification.
-Use CONTEXT.md for domain language and data assumptions, and ADRs for decisions
-that future contributors may need to revisit. The DS session notes are optional
-scratch files for active work and reusable project lessons.
+Use CONTEXT.md for domain language and assumptions, and tasks/lessons.md for reusable
+project lessons. The DS starter also includes ADRs for durable decisions and an
+optional session scratchpad for active work.
 
 The optional `grill-me` skill helps clarify goals and tradeoffs. For ordinary issue
 creation, ask the agent directly and point it at the repository's issue template

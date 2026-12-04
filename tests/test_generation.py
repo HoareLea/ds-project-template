@@ -101,7 +101,12 @@ class GenerationTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            {path.name for path in project.iterdir()}, {"README.md", "AGENTS.md"}
+            {
+                path.relative_to(project).as_posix()
+                for path in project.rglob("*")
+                if path.is_file()
+            },
+            {"README.md", "AGENTS.md", "CONTEXT.md", "tasks/lessons.md"},
         )
         self.assertIn("# Quick Try", (project / "README.md").read_text())
         config = json.loads(
