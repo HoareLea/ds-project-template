@@ -49,7 +49,7 @@ also asks for the following:
 | `include_agent_scaffolding` | yes | AGENTS.md, CONTEXT.md, ADR template and optional session notes |
 | `include_streamlit_app` | no | Streamlit app with Hoare Lea branding |
 | `include_fastapi_app` | no | FastAPI app |
-| `include_reference_examples` | no | Worked Blob and Fabric examples with optional dependencies installed when used |
+| `include_reference_examples` | no | Worked Blob, Fabric, local model and MLflow examples with optional dependencies installed when used |
 | `blob_project_url` | Empty | HTTPS location for project-owned files, recorded in conf/storage.yaml |
 
 For Blob storage, create one private container per project in the existing team
@@ -95,8 +95,10 @@ examples are switched off.
 Choose `include_reference_examples=yes` to copy `examples/` into a DS project.
 The Blob example includes synthetic UTC/kWh data and a local transformation.
 The Fabric example queries the team's Gold SQL endpoint with Azure CLI credentials.
-They can also be adopted from the template later. Install the optional Fabric
-dependencies when trying or adopting that example.
+The local model example trains and saves a pipeline without Azure. The MLflow
+example uses the same trainer and logs results to the existing team workspace.
+Examples can also be adopted from the template later. Install each example's
+optional dependencies when trying or adopting it.
 
 ## Check the template
 
@@ -116,3 +118,6 @@ projects with both apps enabled and with both disabled. Generated DS projects
 include their own test and lint workflow, a JUnit summary, an issue form, a PR
 template and a label setup command. The generated README explains the repository
 conventions and the relationship to Shortcut.
+
+The template CI also exercises the optional ML examples with synthetic data and
+a local MLflow test store.

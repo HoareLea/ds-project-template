@@ -31,6 +31,7 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 - `notebooks/`: exploration and communication; refactor stable logic back into `src/`
 - `conf/`: versioned configuration
 - `docs/data.md`: project data setup, transfers and publication commands
+- `docs/models.md`: model evaluation, tracking, publication and deployment conventions
 - `data/`: local data split into raw, intermediate, model input, and model output stages
 - `models/`: trained artifacts or model summaries
 - `CONTEXT.md`: domain concepts, invariants, workflows, vocabulary, and data assumptions

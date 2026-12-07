@@ -95,6 +95,7 @@ deployable service.
 - `notebooks/` contains exploratory notebooks.
 - `conf/` contains version-controlled configuration, including `storage.yaml`.
 - `docs/data.md` contains data setup and transfer instructions for this project.
+- `docs/models.md` describes local model training, shared MLflow tracking and deployment.
 - `data/01_raw/` contains local copies of original deliveries.
 - `data/02_intermediate/` contains disposable transformation results.
 - `data/03_model_input/` contains prepared model inputs.
@@ -133,10 +134,18 @@ with the analysis so another analyst can reproduce it.
 {% if cookiecutter.include_reference_examples == 'yes' %}
 ## Reference examples
 
-See [examples/README.md](examples/README.md) for the synthetic Blob walkthrough
-and a Fabric Gold query from the VM. Run examples from this repository's root.
-The Fabric dependencies are installed explicitly when that example is used.
+See [examples/README.md](examples/README.md) for Blob transfers, a Fabric Gold query,
+local model training and shared MLflow tracking. Run examples from this repository's
+root. Each example's optional dependencies are installed when that example is used.
 {% endif %}
+
+## Models and experiment tracking
+
+Start with local training and a versioned model bundle. Add MLflow when experiments
+need shared tracking, while keeping training on the VM. Follow
+[the model guide](docs/models.md) for evaluation, publication and deployment.
+Add the relevant dependencies and Azure components when the project adopts those
+workflows.
 
 ## Local configuration
 

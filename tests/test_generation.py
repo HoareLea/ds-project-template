@@ -62,6 +62,7 @@ class GenerationTests(unittest.TestCase):
         self.assertTrue((project / "AGENTS.md").is_file())
         self.assertTrue((project / "tests/test_utils.py").is_file())
         self.assertTrue((project / "docs/data.md").is_file())
+        self.assertTrue((project / "docs/models.md").is_file())
         self.assertFalse((project / "app_streamlit").exists())
         self.assertFalse((project / "app_fastapi").exists())
         self.assertFalse((project / "assets").exists())
@@ -556,8 +557,12 @@ class GenerationTests(unittest.TestCase):
 
         self.assertTrue((project / "examples/blob/readings.csv").is_file())
         self.assertTrue((project / "examples/fabric/query_gold.py").is_file())
+        self.assertTrue((project / "examples/models/train.py").is_file())
+        self.assertTrue((project / "examples/mlflow/track_training.py").is_file())
         self.assertIn("## Reference examples", (project / "README.md").read_text())
         self.assertNotIn("mssql-python", (project / "pyproject.toml").read_text())
+        self.assertNotIn("scikit-learn", (project / "pyproject.toml").read_text())
+        self.assertNotIn("mlflow", (project / "pyproject.toml").read_text())
         self.assert_rendered_python(project)
 
     def test_project_data_guide_is_self_contained_with_agent_scaffolding_disabled(self):
@@ -569,6 +574,7 @@ class GenerationTests(unittest.TestCase):
         markdown = "\n".join(path.read_text() for path in project.rglob("*.md"))
         self.assertNotIn("github.com/HoareLea/data_team_projects", markdown)
         self.assertTrue((project / "docs/data.md").is_file())
+        self.assertTrue((project / "docs/models.md").is_file())
         self.assertIn("docs/data.md", (project / "README.md").read_text())
         for name in ("project_workflow.md", "data_on_vm.md"):
             self.assertNotIn(f"ds-project-template/blob/main/docs/{name}", markdown)

@@ -63,3 +63,12 @@ jobs:
           make hooks
           make check
           make build
+      - name: Exercise optional model and MLflow examples
+        if: matrix.apps == 'yes'
+        working-directory: ${{ runner.temp }}/ci_project
+        env:
+          MLFLOW_ALLOW_FILE_STORE: 'true'
+          MLFLOW_DISABLE_AGENT_HINT: '1'
+        run: |
+          uv run --with-requirements examples/mlflow/requirements.txt \
+            python "$GITHUB_WORKSPACE/tests/check_ml_examples.py" .
