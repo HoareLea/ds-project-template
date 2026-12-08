@@ -21,10 +21,12 @@ help:
 		"data-push   Upload SOURCE=<local path> to DEST=<project Blob path>"
 {% if cookiecutter.include_streamlit_app == 'yes' %}
 	@printf '%s\n' \
+		"streamlit-dev   Run the Streamlit development server locally" \
 		"streamlit-build / streamlit-run / streamlit-stop   Manage this project's Streamlit container"
 {% endif %}
 {% if cookiecutter.include_fastapi_app == 'yes' %}
 	@printf '%s\n' \
+		"fastapi-dev   Run the API locally with automatic reload" \
 		"fastapi-build / fastapi-run / fastapi-stop   Manage this project's API container"
 {% endif %}
 
@@ -75,7 +77,10 @@ data-push:
 
 {% if cookiecutter.include_streamlit_app|lower in ['yes', 'y'] -%}
 
-.PHONY: streamlit-build streamlit-run streamlit-stop kill-streamlit
+.PHONY: streamlit-dev streamlit-build streamlit-run streamlit-stop kill-streamlit
+streamlit-dev:
+	uv run --locked --extra streamlit streamlit run app_streamlit/app.py --server.address=127.0.0.1
+
 streamlit-build:
 	docker build -f app_streamlit/Dockerfile -t {{cookiecutter.repo_name}}_webapp .
 
@@ -90,7 +95,10 @@ kill-streamlit: streamlit-stop
 {% endif -%}
 {% if cookiecutter.include_fastapi_app|lower in ['yes', 'y'] -%}
 
-.PHONY: fastapi-build fastapi-run fastapi-stop kill-fastapi
+.PHONY: fastapi-dev fastapi-build fastapi-run fastapi-stop kill-fastapi
+fastapi-dev:
+	uv run --locked --extra api uvicorn app_fastapi.main:app --reload
+
 fastapi-build:
 	docker build -f app_fastapi/Dockerfile -t {{cookiecutter.repo_name}}_api .
 

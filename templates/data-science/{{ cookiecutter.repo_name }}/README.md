@@ -197,10 +197,11 @@ For automatic reloads in a notebook:
 ## Streamlit
 
 ```bash
-uv run --extra streamlit streamlit run app_streamlit/app.py
+make streamlit-dev
 ```
 
-The app uses Hoare Lea styling and assets. After `make setup`, use
+After `make setup`, this serves the app at `http://127.0.0.1:8501`. Stop it with Ctrl+C.
+The app uses Hoare Lea styling and assets. Use
 `make streamlit-build` and `make streamlit-run` to try its container. Stop it with
 `make streamlit-stop` or Ctrl+C. `make kill-streamlit` is an alias for the stop command.
 {% endif %}
@@ -208,10 +209,11 @@ The app uses Hoare Lea styling and assets. After `make setup`, use
 ## FastAPI
 
 ```bash
-uv run --extra api uvicorn app_fastapi.main:app --reload
+make fastapi-dev
 ```
 
-After `make setup`, use `make fastapi-build` and `make fastapi-run` to try its
+After `make setup`, this serves the API at `http://127.0.0.1:8000` and reloads
+when Python files change. Stop it with Ctrl+C. Use `make fastapi-build` and `make fastapi-run` to try its
 container on port 8000. Stop it with `make fastapi-stop` or Ctrl+C.
 `make kill-fastapi` is an alias for the stop command.
 {% endif %}
