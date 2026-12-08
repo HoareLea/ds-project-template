@@ -141,5 +141,8 @@ actions and dashboard filters.
 The shared helper was copied from
 [Fabric Utility Uploader](https://github.com/HoareLea/fabric_utility_uploader/blob/a2fbf018fb77cdd29ce27d2ce11c92d01a69016e/src/fabric_utility_uploader/product_analytics.py)
 (Git blob `8055ccb240e60685752ae9bc1b5c3ecdcad28fb7`), also present in Peak
-Analysis Tool and Cascade API. Keep copies identical when adopting reviewed
-fixes. Run the template's SDK, privacy and lifecycle checks when updating it.
+Analysis Tool and Cascade API. This template adds a shutdown fix for synchronous
+clients. A worker starts with the client so that process exit can drain queued
+events with a three-second wait. The event names, properties and identifiers
+follow the shared contract. Carry the shutdown fix across when updating the
+other copies and run the SDK, privacy and lifecycle checks.

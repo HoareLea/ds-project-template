@@ -1,12 +1,14 @@
 """Exercise the shared helper and both apps using real SDKs and a local receiver."""
 
 import asyncio
+import atexit
 import gzip
 import importlib
 import json
 import logging
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -57,7 +59,11 @@ def check_helper(module):
     }
 
     release = threading.Event()
-    helper._client = Mock(shutdown=lambda: release.wait(2))
+    blocked_client = Mock()
+    blocked_client.shutdown.side_effect = lambda: release.wait(2)
+    helper = module.Analytics("blocked", "Blocked")
+    with patch("posthog.Posthog", return_value=blocked_client):
+        helper.start()
     try:
         with patch.object(module, "SHUTDOWN_SECONDS", 0.05):
             started = time.monotonic()
@@ -65,6 +71,7 @@ def check_helper(module):
             assert time.monotonic() - started < 1, "Sync shutdown was unbounded"
     finally:
         release.set()
+    blocked_client.shutdown.assert_called_once_with()
 
     async def check_async_shutdown():
         helper._native_async = True
@@ -81,6 +88,19 @@ def check_helper(module):
         client.shutdown.assert_awaited_once()
 
     asyncio.run(check_async_shutdown())
+
+
+def queue_event_for_process_exit():
+    from examples.posthog.product_analytics import Analytics
+
+    helper = Analytics("exit-check", "Exit check")
+    helper.track("app_opened")
+    # Run first at exit, enforcing the documented restriction on every Python build.
+    atexit.register(
+        patch.object(
+            threading.Thread, "start", side_effect=RuntimeError("late thread start")
+        ).start
+    )
 
 
 def main():
@@ -176,6 +196,17 @@ def main():
     try:
         with patch.dict(os.environ, settings):
             check_helper(module)
+            child = subprocess.run(
+                [sys.executable, __file__, str(project), "--exit-event"],
+                cwd=project,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=True,
+            )
+            assert "Traceback" not in child.stderr, child.stderr
+            assert [event["event"] for event in events("exit-check")] == ["app_opened"]
+            requests.clear()
         with patch.dict(os.environ, settings), patch.object(
             posthog, "Posthog", side_effect=sdk_factory(posthog.Posthog, sync_clients)
         ), patch.object(
@@ -368,4 +399,8 @@ if __name__ == "__main__":
     logging.getLogger(
         "streamlit.runtime.scriptrunner_utils.script_run_context"
     ).setLevel(logging.ERROR)
-    main()
+    if sys.argv[2:] == ["--exit-event"]:
+        sys.path.insert(0, str(Path(sys.argv[1]).resolve()))
+        queue_event_for_process_exit()
+    else:
+        main()

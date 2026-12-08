@@ -695,7 +695,7 @@ class GenerationTests(unittest.TestCase):
                 if path.startswith("examples/"):
                     self.assertIn(project.name, literals)
 
-    def test_posthog_helper_matches_the_shared_repository_copy(self):
+    def test_generated_posthog_helper_matches_reviewed_template_version(self):
         project = self.generate(
             "templates/data-science", include_reference_examples="yes"
         )
@@ -703,7 +703,7 @@ class GenerationTests(unittest.TestCase):
         git_blob = b"blob " + str(len(source)).encode() + b"\0" + source
         self.assertEqual(
             hashlib.sha1(git_blob).hexdigest(),
-            "8055ccb240e60685752ae9bc1b5c3ecdcad28fb7",
+            "d00b91cba504d5c1fa46b2cbaac1a95ade46f369",
         )
 
     def test_project_data_guide_is_self_contained_with_agent_scaffolding_disabled(self):

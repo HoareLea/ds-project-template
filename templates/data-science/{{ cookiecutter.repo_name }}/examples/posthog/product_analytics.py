@@ -1,4 +1,4 @@
-"""Explicit, anonymous product events. Keep copies identical across repositories.
+"""Explicit, anonymous product events using the team's shared event contract.
 
 No SDK is imported or client created without both configuration variables.
 Only static operation labels, route templates, timings and generated IDs are sent.
@@ -98,6 +98,28 @@ def _properties(values):
     return result
 
 
+def _prepare_sync_shutdown(client):
+    # Start the worker while the interpreter is running. At exit we can signal
+    # it and wait for queued events without creating a thread or blocking forever.
+    requested = threading.Event()
+
+    def drain():
+        requested.wait()
+        try:
+            client.shutdown()
+        except Exception:
+            pass
+
+    worker = threading.Thread(target=drain, daemon=True)
+    worker.start()
+
+    def finish():
+        requested.set()
+        worker.join(timeout=SHUTDOWN_SECONDS)
+
+    return finish
+
+
 class Analytics:
     def __init__(self, app_id, app):
         self.app_id = app_id
@@ -105,6 +127,7 @@ class Analytics:
         self._client = None
         self._started = False
         self._native_async = False
+        self._finish_shutdown = None
         self._lock = threading.Lock()
 
     def _before_send(self, event):
@@ -149,12 +172,13 @@ class Analytics:
                     enable_local_evaluation=False,
                     **options,
                 )
+                self._finish_shutdown = _prepare_sync_shutdown(self._client)
                 # Own final cleanup; avoid an additional unbounded SDK exit join on 6.x.
                 for name in ("join", "_atexit"):
                     callback = getattr(self._client, name, None)
                     if callback is not None:
                         atexit.unregister(callback)
-                atexit.register(self.shutdown)
+                atexit.register(self._finish_shutdown)
             except Exception:
                 self._client = None
 
@@ -175,21 +199,13 @@ class Analytics:
             pass
 
     def shutdown(self):
-        client, self._client = self._client, None
-        if client is None or self._native_async:
-            return
-        # Completed per-job clients must not accumulate as process-exit callbacks.
-        atexit.unregister(self.shutdown)
-
-        def drain():
-            try:
-                client.shutdown()  # Flushes pending events before stopping SDK workers.
-            except Exception:
-                pass
-
-        worker = threading.Thread(target=drain, daemon=True)
-        worker.start()
-        worker.join(timeout=SHUTDOWN_SECONDS)
+        with self._lock:
+            finish = self._finish_shutdown
+            if finish is None:
+                return
+            self._client = self._finish_shutdown = None
+            atexit.unregister(finish)
+        finish()
 
     async def ashutdown(self):
         if not self._native_async:
