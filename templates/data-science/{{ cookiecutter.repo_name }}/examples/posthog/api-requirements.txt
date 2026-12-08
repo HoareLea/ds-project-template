@@ -1,0 +1,4 @@
+-r requirements.txt
+posthog[async]==7.91.1
+fastapi==0.165.2
+uvicorn==0.55.0

@@ -1,0 +1,45 @@
+[project]
+name = {{ cookiecutter.package_name | string_literal }}
+version = "0.0.1"
+description = {{ cookiecutter.description | string_literal }}
+authors = [{ name = {{ cookiecutter.author_name | string_literal }} }]
+requires-python = ">={{ cookiecutter.minimum_python_version }}"
+dependencies = [
+
+  "python-dotenv",
+  "PyYAML",
+]
+
+[dependency-groups]
+dev = [
+  "nbstripout",
+  "pre-commit",
+  "pytest",
+  "ruff",
+]
+
+[project.optional-dependencies]
+{% if cookiecutter.include_fastapi_app|lower in ['yes', 'y'] -%}
+api = [
+  "fastapi",
+  "uvicorn"
+]
+{% endif -%}
+{% if cookiecutter.include_streamlit_app|lower in ['yes', 'y'] -%}
+streamlit = [
+  "numpy",
+  "pillow",
+  "plotly",
+  "streamlit"
+]
+{% endif -%}
+
+[tool.setuptools.packages.find]
+where = ["src/"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"

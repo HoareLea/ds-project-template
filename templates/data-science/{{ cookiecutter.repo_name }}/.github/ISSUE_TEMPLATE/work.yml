@@ -1,0 +1,22 @@
+name: Piece of work
+description: Assign a change, bug fix or investigation in this repository.
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome or question
+      description: Describe the change or question and why it matters. Include reproduction steps for a bug.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Completion criteria
+      description: Describe the result or evidence needed to close this issue. An investigation can finish with a finding.
+    validations:
+      required: true
+  - type: input
+    id: shortcut
+    attributes:
+      label: Shortcut link
+      description: Link the parent story when this work belongs to a planned item.

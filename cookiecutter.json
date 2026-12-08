@@ -1,13 +1,14 @@
 {
-    "project_name": "Project Name",
-    "repo_name": "{{ cookiecutter.project_name.lower().replace(' ', '_') }}",
-    "package_name": "{{ cookiecutter.project_name.lower().replace(' ', '_') }}",
-    "minimum_python_version": "3.10",
-    "include_agent_scaffolding": "yes",
-    "include_streamlit_app": "yes",
-    "include_fastapi_app": "yes",
-    "azure_ml_project": "yes",
-    "database_type": ["none", "postgres", "mysql"],
-    "description": "A short description of the project.",
-    "author_name": "Author Name"
+    "templates": {
+        "data-science": {
+            "path": "./templates/data-science",
+            "title": "Data science",
+            "description": "Python, uv, notebooks, tests and optional apps"
+        },
+        "agent-only": {
+            "path": "./templates/agent-only",
+            "title": "Agent-only",
+            "description": "Language-agnostic agent instructions, context and lessons"
+        }
+    }
 }

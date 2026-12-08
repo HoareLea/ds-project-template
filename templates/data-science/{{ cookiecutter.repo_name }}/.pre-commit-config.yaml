@@ -1,0 +1,24 @@
+repos:
+- repo: local
+  hooks:
+    - id: uv-lock-check
+      name: Check uv.lock matches pyproject.toml
+      entry: uv lock --check
+      language: system
+      files: ^(pyproject\.toml|uv\.lock)$
+      pass_filenames: false
+    - id: ruff-check
+      name: Ruff lint fixes
+      entry: uv run --locked ruff check --fix
+      language: system
+      types_or: [python, pyi, jupyter]
+    - id: ruff-format
+      name: Ruff formatting
+      entry: uv run --locked ruff format
+      language: system
+      types_or: [python, pyi, jupyter]
+    - id: nbstripout
+      name: Strip notebook outputs
+      entry: uv run --locked nbstripout
+      language: system
+      types: [jupyter]

@@ -1,0 +1,77 @@
+name: Project checks
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install dependencies
+        id: install
+        run: uv sync --locked --all-extras
+      - name: Run tests
+        run: uv run --locked pytest --junitxml=test-results/junit.xml
+      - name: Check lint and formatting
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: make lint
+      - name: Summarise tests
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import html
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          report = Path("test-results/junit.xml")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Test results\n\n")
+              if not report.exists():
+                  summary.write("Pytest produced no report. Check the setup and test logs.\n")
+              else:
+                  cases = list(ET.parse(report).getroot().iter("testcase"))
+                  failed = [
+                      case for case in cases
+                      if case.find("failure") is not None or case.find("error") is not None
+                  ]
+                  skipped = sum(case.find("skipped") is not None for case in cases)
+                  passed = len(cases) - len(failed) - skipped
+                  summary.write("| Passed | Failed | Skipped | Total |\n| --- | --- | --- | --- |\n")
+                  summary.write(f"| {passed} | {len(failed)} | {skipped} | {len(cases)} |\n")
+                  for case in failed:
+                      name = html.escape(f"{case.get('classname', '')}.{case.get('name', '')}")
+                      summary.write(f"\n- <code>{name}</code>\n")
+          PY
+      - name: Retain test report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/junit.xml
+          if-no-files-found: ignore
+          retention-days: 7

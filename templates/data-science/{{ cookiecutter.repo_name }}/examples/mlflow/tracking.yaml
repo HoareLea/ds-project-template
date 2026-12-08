@@ -1,0 +1,4 @@
+# The existing team workspace, verified through Azure Resource Manager.
+# This URL identifies a service. It contains no credentials.
+tracking_uri: azureml://ukwest.api.azureml.ms/mlflow/v1.0/subscriptions/d2dd4103-bdcf-4069-b41f-a18736b8a2db/resourceGroups/ttdevopsukwdevrg-hleml/providers/Microsoft.MachineLearningServices/workspaces/ttdevopsukwdevmlw-hleml
+experiment_name: {{ cookiecutter.repo_name | string_literal }}
