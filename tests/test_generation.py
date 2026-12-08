@@ -2,6 +2,7 @@
 
 import ast
 import csv
+import hashlib
 import itertools
 import json
 import os
@@ -559,11 +560,36 @@ class GenerationTests(unittest.TestCase):
         self.assertTrue((project / "examples/fabric/query_gold.py").is_file())
         self.assertTrue((project / "examples/models/train.py").is_file())
         self.assertTrue((project / "examples/mlflow/track_training.py").is_file())
+        self.assertTrue((project / "examples/posthog/product_analytics.py").is_file())
+        self.assertTrue((project / "examples/posthog/streamlit_app.py").is_file())
+        self.assertTrue((project / "examples/posthog/api.py").is_file())
+        self.assertTrue((project / "examples/posthog/.env.example").is_file())
         self.assertIn("## Reference examples", (project / "README.md").read_text())
         self.assertNotIn("mssql-python", (project / "pyproject.toml").read_text())
         self.assertNotIn("scikit-learn", (project / "pyproject.toml").read_text())
         self.assertNotIn("mlflow", (project / "pyproject.toml").read_text())
+        self.assertNotIn("posthog", (project / "pyproject.toml").read_text())
         self.assert_rendered_python(project)
+
+    def test_posthog_examples_escape_project_titles(self):
+        project = self.generate(
+            "templates/data-science",
+            repo_name="quoted-project",
+            project_name='An "Example" Project',
+            include_reference_examples="yes",
+        )
+        self.assert_rendered_python(project)
+
+    def test_posthog_helper_matches_the_shared_repository_copy(self):
+        project = self.generate(
+            "templates/data-science", include_reference_examples="yes"
+        )
+        source = (project / "examples/posthog/product_analytics.py").read_bytes()
+        git_blob = b"blob " + str(len(source)).encode() + b"\0" + source
+        self.assertEqual(
+            hashlib.sha1(git_blob).hexdigest(),
+            "8055ccb240e60685752ae9bc1b5c3ecdcad28fb7",
+        )
 
     def test_project_data_guide_is_self_contained_with_agent_scaffolding_disabled(self):
         project = self.generate(

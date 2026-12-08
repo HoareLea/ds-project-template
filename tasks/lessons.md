@@ -21,3 +21,13 @@
 
 - Verify logging and model retrieval against Azure ML. Successful package imports and writes do not prove that all client read APIs are supported by the workspace.
 - For classic run artefacts with MLflow 3, use the run's native artifact URI through the public artifacts API. Generic run-artifact browsing can call unsupported logged-model endpoints.
+
+## 2026-12-07 — PostHog example verification
+
+- Exercise the real SDK transport and application lifecycles. Match the pinned SDK's wire protocol and check its delivery-error callback; an HTTP 200 alone does not establish delivery success for every protocol.
+- Check Streamlit reruns and separate sessions with one cached client. Keep generated session identity in Session State and avoid storing request-specific identity on a shared client.
+
+## 2026-12-07 — Current cross-repository conventions
+
+- Check the current GitHub implementations when local sibling checkouts lack the requested features. Inspect connector structured results as well as text status messages.
+- Fabric Utility Uploader, Peak Analysis Tool and Cascade API share an identical `product_analytics.py` on their current default branches. Align the template's helper interface, event/property contract and anonymous identity policy with that shared implementation rather than introducing a parallel variant.

@@ -135,8 +135,24 @@ with the analysis so another analyst can reproduce it.
 ## Reference examples
 
 See [examples/README.md](examples/README.md) for Blob transfers, a Fabric Gold query,
-local model training and shared MLflow tracking. Run examples from this repository's
-root. Each example's optional dependencies are installed when that example is used.
+local model training, shared MLflow tracking and PostHog for Streamlit and APIs.
+Run examples from this repository's root. Each example's optional dependencies
+are installed when that example is used.
+{% endif %}
+
+{% if cookiecutter.include_reference_examples == 'yes' or cookiecutter.include_streamlit_app == 'yes' or cookiecutter.include_fastapi_app == 'yes' %}
+## Product analytics
+
+Add PostHog when an app needs usage tracking. Use the team's shared EU PostHog
+project and the existing event/property vocabulary so usage aligns across apps.
+Configure the shared project token and ingestion host for each deployment.
+{% if cookiecutter.include_reference_examples == 'yes' %}
+The [PostHog examples](examples/posthog/README.md) include a shared helper, Streamlit
+session handling and FastAPI lifecycle setup. Tracking is disabled until configured.
+{% else %}
+The template's optional reference examples contain Streamlit and FastAPI
+walkthroughs to adopt when needed.
+{% endif %}
 {% endif %}
 
 ## Models and experiment tracking

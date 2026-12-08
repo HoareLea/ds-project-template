@@ -49,7 +49,7 @@ also asks for the following:
 | `include_agent_scaffolding` | yes | AGENTS.md, CONTEXT.md, ADR template and optional session notes |
 | `include_streamlit_app` | no | Streamlit app with Hoare Lea branding |
 | `include_fastapi_app` | no | FastAPI app |
-| `include_reference_examples` | no | Worked Blob, Fabric, local model and MLflow examples with optional dependencies installed when used |
+| `include_reference_examples` | no | Worked Blob, Fabric, local model, MLflow and PostHog examples with optional dependencies installed when used |
 | `blob_project_url` | Empty | HTTPS location for project-owned files, recorded in conf/storage.yaml |
 
 For Blob storage, create one private container per project in the existing team
@@ -97,6 +97,9 @@ The Blob example includes synthetic UTC/kWh data and a local transformation.
 The Fabric example queries the team's Gold SQL endpoint with Azure CLI credentials.
 The local model example trains and saves a pipeline without Azure. The MLflow
 example uses the same trainer and logs results to the existing team workspace.
+The PostHog examples reuse the helper and event schema from Fabric Utility
+Uploader, Peak Analysis Tool and Cascade API. Configure the shared EU project
+token and ingestion host to enable tracking for a deployment.
 Examples can also be adopted from the template later. Install each example's
 optional dependencies when trying or adopting it.
 
@@ -120,4 +123,5 @@ template and a label setup command. The generated README explains the repository
 conventions and the relationship to Shortcut.
 
 The template CI also exercises the optional ML examples with synthetic data and
-a local MLflow test store.
+a local MLflow test store. It checks the PostHog examples using the real SDK and
+a local HTTP receiver.

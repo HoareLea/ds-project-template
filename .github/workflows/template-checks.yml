@@ -72,3 +72,9 @@ jobs:
         run: |
           uv run --with-requirements examples/mlflow/requirements.txt \
             python "$GITHUB_WORKSPACE/tests/check_ml_examples.py" .
+      - name: Exercise optional PostHog examples
+        if: matrix.apps == 'yes'
+        working-directory: ${{ runner.temp }}/ci_project
+        run: |
+          uv run --with-requirements examples/posthog/api-requirements.txt \
+            python "$GITHUB_WORKSPACE/tests/check_posthog_examples.py" .
