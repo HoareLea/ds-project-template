@@ -63,6 +63,12 @@ jobs:
           make hooks
           make check
           make build
+      - name: Build the generated app containers
+        if: matrix.apps == 'yes'
+        working-directory: ${{ runner.temp }}/ci_project
+        run: |
+          docker build --platform linux/amd64 --file app_fastapi/Dockerfile --tag template-api:ci .
+          docker build --platform linux/amd64 --file app_streamlit/Dockerfile --tag template-streamlit:ci .
       - name: Exercise optional model and MLflow examples
         if: matrix.apps == 'yes'
         working-directory: ${{ runner.temp }}/ci_project

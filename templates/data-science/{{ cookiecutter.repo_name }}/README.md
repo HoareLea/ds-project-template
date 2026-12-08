@@ -85,8 +85,9 @@ Tests should use fixtures and synthetic data that can run without cloud credenti
 The PR shows the Tests and lint check. Its Details link opens the workflow run,
 where the summary shows passed, failed and skipped counts plus failing test names.
 The JUnit report is retained for seven days. A failing test fails the check.
-Container build and deployment workflows can be added when the project has a
-deployable service.
+The inactive container workflow template can be enabled when the project has a
+deployable service. Follow [the deployment guide](docs/deployments.md) to choose
+one or more outputs, publish images to ACR and release them to Container Apps.
 
 ## Project structure
 
@@ -96,6 +97,8 @@ deployable service.
 - `conf/` contains version-controlled configuration, including `storage.yaml`.
 - `docs/data.md` contains data setup and transfer instructions for this project.
 - `docs/models.md` describes local model training, shared MLflow tracking and deployment.
+- `docs/deployments.md` explains opt-in container builds, publishing and releases.
+- `.github/workflow-templates/` contains the inactive container workflow template.
 - `data/01_raw/` contains local copies of original deliveries.
 - `data/02_intermediate/` contains disposable transformation results.
 - `data/03_model_input/` contains prepared model inputs.

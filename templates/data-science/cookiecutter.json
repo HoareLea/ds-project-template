@@ -10,7 +10,7 @@
     "blob_project_url": "",
     "description": "A short description of the project.",
     "author_name": "Author Name",
-    "_copy_without_render": [".github/workflows/*.yml"],
+    "_copy_without_render": [".github/workflows/*.yml", ".github/workflow-templates/*.yml"],
     "__prompts__": {
         "blob_project_url": "Blob project URL (optional, HTTPS URL without a SAS token)"
     }

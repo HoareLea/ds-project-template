@@ -86,6 +86,8 @@ bundling a model requires deliberately adding the selected build input.
 Logging a model to MLflow records an artefact. Deploying it is a separate release
 step. A model registry or managed ML endpoint becomes useful when a project needs
 central registration, promotion controls or dedicated model serving features.
+Follow [the deployment guide](deployments.md) to enable container builds and
+record the selected image digest alongside the model version.
 
 ## Optional remote training and managed serving
 

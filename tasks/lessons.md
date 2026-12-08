@@ -31,3 +31,7 @@
 
 - Check the current GitHub implementations when local sibling checkouts lack the requested features. Inspect connector structured results as well as text status messages.
 - Fabric Utility Uploader, Peak Analysis Tool and Cascade API share an identical `product_analytics.py` on their current default branches. Align the template's helper interface, event/property contract and anonymous identity policy with that shared implementation rather than introducing a parallel variant.
+
+## 2026-12-08 — Container build scope
+
+- Default automatic container builds to PRs into `main` and pushes to `main`. PRs into `dev` run the ordinary tests and lint. Document how projects can opt into dev build checks while keeping image publishing restricted to `main`.

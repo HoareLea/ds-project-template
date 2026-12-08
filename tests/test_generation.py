@@ -506,6 +506,77 @@ class GenerationTests(unittest.TestCase):
             self.assertEqual(call.kwargs["cwd"], project)
             self.assertTrue(call.kwargs["check"])
 
+    def test_container_template_stays_inactive_with_and_without_apps(self):
+        for apps in ("no", "yes"):
+            with self.subTest(apps=apps):
+                project = self.generate(
+                    "templates/data-science",
+                    include_agent_scaffolding="no",
+                    include_streamlit_app=apps,
+                    include_fastapi_app=apps,
+                )
+                self.assertEqual(
+                    sorted(p.name for p in (project / ".github/workflows").iterdir()),
+                    ["checks.yml"],
+                )
+                source = (
+                    REPOSITORY
+                    / "templates/data-science/{{ cookiecutter.repo_name }}"
+                    / ".github/workflow-templates/build-containers.yml"
+                )
+                generated = project / ".github/workflow-templates/build-containers.yml"
+                self.assertEqual(generated.read_bytes(), source.read_bytes())
+                self.assertTrue((project / "docs/deployments.md").is_file())
+                self.assertIn(
+                    "docs/deployments.md", (project / "README.md").read_text()
+                )
+
+    def test_container_publishing_requires_validation_and_main(self):
+        project = self.generate("templates/data-science")
+        workflow = yaml.load(
+            (project / ".github/workflow-templates/build-containers.yml").read_text(),
+            Loader=yaml.BaseLoader,
+        )
+        self.assertEqual(
+            set(workflow["on"]), {"pull_request", "push", "workflow_dispatch"}
+        )
+        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertEqual(workflow["on"]["pull_request"]["branches"], ["main"])
+        containers = workflow["jobs"]["containers"]
+        self.assertEqual(containers["needs"], "validate")
+        self.assertEqual(
+            containers["env"]["PUBLISH_ALLOWED"],
+            "${{ github.ref == 'refs/heads/main' && "
+            "(github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}",
+        )
+        steps = containers["steps"]
+        login = next(
+            step for step in steps if "docker/login-action@" in step.get("uses", "")
+        )
+        self.assertEqual(login["if"], "env.PUBLISH_ALLOWED == 'true'")
+        build = next(step for step in steps if step.get("id") == "image")
+        self.assertEqual(build["with"]["push"], "${{ env.PUBLISH_ALLOWED == 'true' }}")
+
+        credentials = next(
+            step
+            for step in steps
+            if step.get("name") == "Check registry secret configuration"
+        )
+        for username, password, success in (
+            ("", "", False),
+            ("test-user", "", False),
+            ("", "test-password", False),
+            ("test-user", "test-password", True),
+        ):
+            result = subprocess.run(
+                ["bash", "-eu", "-c", credentials["run"]],
+                env=dict(os.environ, ACR_USERNAME=username, ACR_PASSWORD=password),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode == 0, success)
+
     def test_ci_summary_counts_failures_errors_and_skips(self):
         project = self.generate("templates/data-science")
         workflow = yaml.safe_load(

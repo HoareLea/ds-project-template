@@ -92,6 +92,12 @@ with repository commands, new-project Blob setup, and routine data transfers.
 These project instructions are included when agent scaffolding and reference
 examples are switched off.
 
+Generated DS projects also include a [deployment guide](<templates/data-science/{{ cookiecutter.repo_name }}/docs/deployments.md>)
+and an inactive container workflow under `.github/workflow-templates/`. Enable it
+when the project has a deployable output. A matrix supports APIs, Streamlit apps
+and other containers in the same repository. It validates PR builds, publishes
+images from `main` to the team's ACR, and records image digests for a separate release.
+
 Choose `include_reference_examples=yes` to copy `examples/` into a DS project.
 The Blob example includes synthetic UTC/kWh data and a local transformation.
 The Fabric example queries the team's Gold SQL endpoint with Azure CLI credentials.
@@ -117,8 +123,9 @@ starters, optional app combinations, agent scaffolding and Blob URL validation.
 Follow the generated README to run a generated project's tests.
 
 The template's GitHub workflow also installs and checks freshly generated DS
-projects with both apps enabled and with both disabled. Generated DS projects
-include their own test and lint workflow, a JUnit summary, an issue form, a PR
+projects with both apps enabled and with both disabled, and builds the selected
+app containers. Generated DS projects include their own test and lint workflow,
+a JUnit summary, an issue form, a PR
 template and a label setup command. The generated README explains the repository
 conventions and the relationship to Shortcut.
 
