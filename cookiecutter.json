@@ -8,7 +8,7 @@
         "agent-only": {
             "path": "./templates/agent-only",
             "title": "Agent-only",
-            "description": "An empty project with a README and agent instructions"
+            "description": "Language-agnostic agent instructions, context and lessons"
         }
     }
 }

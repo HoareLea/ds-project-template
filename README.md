@@ -36,6 +36,22 @@ With `--no-input` at the repository root, the data science starter is selected.
 An agent-only experiment can adopt the DS structure or individual app scaffolds
 later while keeping its existing repository and history.
 
+## Choose the parts the project needs
+
+| Work | Starting point and additions |
+| --- | --- |
+| Fast experiment with tools still undecided | Agent-only; let the first useful result guide the tooling |
+| One-off analysis | DS defaults; use notebooks or scripts, record input versions and publish the agreed result |
+| App or API | DS with the relevant app scaffold; enable container builds when there is an output to release |
+| ML model | DS with local training and a versioned model bundle; add shared MLflow tracking when comparing experiments across the team |
+
+POC, MVP and product are stages of the same project. Keep the repository and add
+the tests, app components, tracking and release steps the work needs as it grows.
+The app options, reference examples and agent scaffolding are independent choices.
+
+To adopt scaffolding later, generate a temporary project with the desired options
+and copy the relevant pieces into the existing repository through a reviewed PR.
+
 ## Prompts
 
 Both starters ask for `project_name`, `repo_name` and `description`. The DS starter

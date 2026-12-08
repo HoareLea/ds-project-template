@@ -642,12 +642,14 @@ class GenerationTests(unittest.TestCase):
         self.assertNotIn("posthog", (project / "pyproject.toml").read_text())
         self.assert_rendered_python(project)
 
-    def test_posthog_examples_escape_project_titles(self):
+    def test_apps_and_examples_escape_project_titles(self):
         project = self.generate(
             "templates/data-science",
             repo_name="quoted-project",
             project_name='An "Example" Project',
             include_reference_examples="yes",
+            include_streamlit_app="yes",
+            include_fastapi_app="yes",
         )
         self.assert_rendered_python(project)
 

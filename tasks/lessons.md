@@ -35,3 +35,7 @@
 ## 2026-12-08 — Container build scope
 
 - Default automatic container builds to PRs into `main` and pushes to `main`. PRs into `dev` run the ordinary tests and lint. Document how projects can opt into dev build checks while keeping image publishing restricted to `main`.
+
+## 2026-12-08 — Generated app titles
+
+- Render user-supplied text in Python string literals with `tojson`. Cover both app scaffolds and optional examples in escaping checks; a title containing quotation marks must generate runnable Python in every selected component.

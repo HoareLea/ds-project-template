@@ -26,7 +26,7 @@ else:
 def main():
     logo = Image.open("assets/Hoare-Lea-logo-scaled.jpg")
     st.image(logo, width=600)
-    st.title("{{cookiecutter.project_name}}")
+    st.title({{ cookiecutter.project_name | tojson }})
     st.divider()
 
 

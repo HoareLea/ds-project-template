@@ -32,6 +32,7 @@ Describe the actual Hoare Lea project here. Keep it short and concrete: the clie
 - `conf/`: versioned configuration
 - `docs/data.md`: project data setup, transfers and publication commands
 - `docs/models.md`: model evaluation, tracking, publication and deployment conventions
+- `docs/deployments.md`: opt-in container builds, image publishing and release conventions
 - `data/`: local data split into raw, intermediate, model input, and model output stages
 - `models/`: trained artifacts or model summaries
 - `CONTEXT.md`: domain concepts, invariants, workflows, vocabulary, and data assumptions
