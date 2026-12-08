@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 conf/local/**
+.streamlit/secrets.toml
 
 # Ignore data and models except sub-folders
 data/**

@@ -28,9 +28,9 @@ api = [
 {% if cookiecutter.include_streamlit_app|lower in ['yes', 'y'] -%}
 streamlit = [
   "numpy",
+  "pillow",
   "plotly",
-  "streamlit",
-  "streamlit-authenticator"
+  "streamlit"
 ]
 {% endif -%}
 

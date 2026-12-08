@@ -76,9 +76,9 @@ remain empty until the project has an agreed storage location. Generation record
 the URL locally. The project owner arranges storage access separately.
 
 Generated data commands use Microsoft Entra authentication with your Azure CLI
-sign-in. IT must grant the team's Entra group Storage Blob Data Contributor on
-the project containers or the account. Account-level access covers new containers
-automatically. Container management permissions alone are insufficient.
+sign-in. IT has granted the team's `HLE.Azure.HLEML-Dev` group access on
+the storage account, which covers new project containers. The commands require
+a Blob data role.
 
 The Streamlit and FastAPI options are independent. The generated README describes
 only the selected apps. The previous `database_type` and `azure_ml_project` options

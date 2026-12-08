@@ -340,7 +340,7 @@ class GenerationTests(unittest.TestCase):
         )
         uv.chmod(0o755)
         source = "data/a file'; touch should-not-exist; echo 'readings.csv"
-        destination = "outputs/run 001/readings.csv"
+        destination = "outputs/run $1/readings.csv"
         for action in ("list", "pull", "push"):
             with self.subTest(action=action):
                 subprocess.run(

@@ -19,6 +19,9 @@ The script explicitly uses `AzureCliCredential` so the connection uses the CLI
 sign-in. The driver obtains a token and sends the query over an encrypted connection.
 The script closes the connection after reading the sample.
 
+If the SQL service reports that the Fabric capacity is inactive, check with the
+capacity owner and rerun the same command when the capacity is available.
+
 On Debian/Ubuntu, the driver needs `libltdl7`, `libkrb5-3` and
 `libgssapi-krb5-2`. If an import reports a missing native library, use the VM's
 normal package-installation process to install the prerequisites. Follow the

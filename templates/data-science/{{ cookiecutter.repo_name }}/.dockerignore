@@ -1,7 +1,9 @@
 .git/
 .venv/
-.env
-.env.*
+**/.env
+**/.env.*
+conf/local/
+.streamlit/secrets.toml
 data/
 models/
 examples/

@@ -67,8 +67,19 @@ jobs:
         if: matrix.apps == 'yes'
         working-directory: ${{ runner.temp }}/ci_project
         run: |
+          mkdir -p conf/local
+          touch conf/local/ci-marker conf/.env.ci .streamlit/secrets.toml
+          for file in conf/local/ci-marker conf/.env.ci .streamlit/secrets.toml; do
+            git check-ignore --quiet "$file"
+          done
           docker build --platform linux/amd64 --file app_fastapi/Dockerfile --tag template-api:ci .
           docker build --platform linux/amd64 --file app_streamlit/Dockerfile --tag template-streamlit:ci .
+          docker run --rm --network none --entrypoint sh template-streamlit:ci -ec '
+            test -f /app/.streamlit/config.toml
+            test ! -e /app/.streamlit/secrets.toml
+            test ! -e /app/conf/local/ci-marker
+            test ! -e /app/conf/.env.ci
+          '
       - name: Exercise optional model and MLflow examples
         if: matrix.apps == 'yes'
         working-directory: ${{ runner.temp }}/ci_project

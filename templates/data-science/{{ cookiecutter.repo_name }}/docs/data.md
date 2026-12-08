@@ -7,10 +7,10 @@ publish the outputs other people or services need.
 ## Access prerequisites
 
 Use your work sign-in through Microsoft Entra ID for the project data commands.
-Ask IT to assign the team's Entra security group **Storage Blob Data Contributor**
-on the project containers in `ttdvukwdevsthlemlshared`. An assignment on the storage
-account covers new containers automatically. IT should confirm that scope because
-the account also contains Azure ML infrastructure. The account is in resource group
+IT granted **HLE.Azure.HLEML-Dev** Blob data access on the storage account
+`ttdvukwdevsthlemlshared`. Members can use that grant for new project containers.
+If access fails, check the active account and group membership before requesting
+another assignment. The storage account is in resource group
 `ttdevopsukwdevrg-hleml`, subscription `ttdevopsukdev`.
 
 For read-only contributors, Storage Blob Data Reader is sufficient. Management
@@ -167,6 +167,14 @@ Query curated Fabric sources through their SQL endpoint. Begin with the
 Record the query, extraction time and available source version or boundary.
 Save a versioned extract to Blob when a required historical snapshot cannot be
 recreated from the source.
+
+If Fabric users need a particular delivery, the Data Platform team can add an
+Azure Blob Storage shortcut under **Files** in the Bronze lakehouse, pointing
+to that project folder. Fabric users can then read the source through OneLake
+without maintaining a second copy. Agree the audience and a read-only connection
+first because Fabric accesses the target using the connection identity. On the VM,
+continue using the same Blob URL and Make commands. Add the shortcut only when
+there is a Fabric consumer. [Microsoft’s Blob shortcut guide](https://learn.microsoft.com/en-us/fabric/onelake/shortcuts/create-blob-shortcut)
 
 For a deployed app or API, give its managed identity read access to the project
 container and configure an explicit published data/model version. Record that

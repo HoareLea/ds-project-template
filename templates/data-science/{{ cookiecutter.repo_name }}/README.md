@@ -29,8 +29,7 @@ exploration and communication, then move reusable logic into the package.
 
 For Blob data, `make data-list`, `make data-pull` and `make data-push` read the
 project location from `conf/storage.yaml` and reuse your Azure CLI sign-in.
-The team uses Microsoft Entra authentication. IT must grant your team group
-Storage Blob Data Contributor on the project container or account for read/write access.
+Members of `HLE.Azure.HLEML-Dev` use the team's existing storage account grant.
 See [the data guide](docs/data.md) for first-time setup and transfer examples.
 
 ## Team workflow and project locations
@@ -38,8 +37,9 @@ See [the data guide](docs/data.md) for first-time setup and transfer examples.
 Use the [live team documentation](https://tetratechincuk.sharepoint.com/:f:/r/teams/ProductInnovation603/Shared%20Documents/Forms/AllItems.aspx?id=%2Fteams%2FProductInnovation603%2FShared%20Documents%2FGeneral%2FData%20Team%20Projects&p=true&share=cgpO7LL8wZQMR65yFNyqSUBGEgUDATa0agjbdnc%2DWXVHxEZwPg)
 for current team processes, briefs and project documents. This README covers
 the repository's commands and technical conventions, and [docs/data.md](docs/data.md)
-contains project data instructions. Record this project's owner, Shortcut story
-and SharePoint folder here as they are agreed.
+contains project data instructions. In the linked SharePoint area, find or create
+the project's folder under **Projects**. Keep its brief and stakeholder deliverables
+there and record the folder link, project owner and parent Shortcut story here.
 
 ## Issues, branches and pull requests
 
@@ -179,6 +179,10 @@ Use `make format` to apply lint fixes and formatting, and `make hooks` to run al
 hooks on tracked files. Hooks may update files, so review and stage those changes
 before retrying the commit. The existing `make ruff` command is an alias for
 `make format`.
+
+For notebook work, run `uv add --dev ipykernel` once and select this project's
+`.venv/bin/python` as the notebook kernel in your VM editor. Commit the updated
+project file and lockfile so teammates get the same kernel dependencies.
 
 The starter notebook uses the project package and configuration. Add analysis
 libraries as needed, for example with `uv add pandas`.

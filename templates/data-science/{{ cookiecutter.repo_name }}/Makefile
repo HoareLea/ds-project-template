@@ -60,6 +60,8 @@ clean:
 	rm -rf .pytest_cache .ruff_cache test-results build dist
 
 # Pass paths through the environment so shell characters remain literal.
+override SOURCE := $(value SOURCE)
+override DEST := $(value DEST)
 export SOURCE DEST
 
 data-list:
