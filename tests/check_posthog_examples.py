@@ -186,7 +186,10 @@ def main():
             api = importlib.import_module("examples.posthog.api")
             api_id = project.name + "-api"
             with running_api(api.app) as url:
-                for path in ("health", "docs", "openapi.json", "DO_NOT_TRACK_PATH"):
+                schema = http.get(f"{url}/openapi.json", timeout=5)
+                schema.raise_for_status()
+                assert schema.json()["info"]["title"] == api.app.title
+                for path in ("health", "docs", "DO_NOT_TRACK_PATH"):
                     http.get(f"{url}/{path}", timeout=5)
                 for values in ([1, 2, 3], [987654321.25]):
                     result = http.post(

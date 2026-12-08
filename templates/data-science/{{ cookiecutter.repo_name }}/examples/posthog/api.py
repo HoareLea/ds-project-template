@@ -10,10 +10,10 @@ from pydantic import BaseModel, Field, FiniteFloat
 from examples.posthog.product_analytics import instrument_fastapi
 
 load_dotenv()
-app = FastAPI(title={{ cookiecutter.project_name | tojson }} + " API")
+app = FastAPI(title={{ cookiecutter.project_name | string_literal }} + " API")
 instrument_fastapi(
     app,
-    app_id={{ cookiecutter.repo_name | tojson }} + "-api",
+    app_id={{ cookiecutter.repo_name | string_literal }} + "-api",
     title=app.title,
     endpoints={"/calculate"},
 )

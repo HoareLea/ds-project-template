@@ -1,8 +1,8 @@
 [project]
-name = {{ cookiecutter.package_name | tojson }}
+name = {{ cookiecutter.package_name | string_literal }}
 version = "0.0.1"
-description = {{ cookiecutter.description | tojson }}
-authors = [{ name = {{ cookiecutter.author_name | tojson }} }]
+description = {{ cookiecutter.description | string_literal }}
+authors = [{ name = {{ cookiecutter.author_name | string_literal }} }]
 requires-python = ">={{ cookiecutter.minimum_python_version }}"
 dependencies = [
 

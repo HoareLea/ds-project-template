@@ -52,7 +52,7 @@ jobs:
           INCLUDE_APPS: ${{ matrix.apps }}
         run: |
           python -m cookiecutter . --directory templates/data-science --no-input \
-            --output-dir "$RUNNER_TEMP" repo_name=ci_project \
+            --output-dir "$RUNNER_TEMP" repo_name=ci_project project_name='CI Analysis 📈' \
             include_streamlit_app="$INCLUDE_APPS" include_fastapi_app="$INCLUDE_APPS" \
             include_reference_examples="$INCLUDE_APPS"
       - name: Check the generated project

@@ -59,7 +59,7 @@ also asks for the following:
 
 | Prompt | Default | Purpose |
 | --- | --- | --- |
-| `package_name` | Repo name with hyphens replaced by underscores | Importable Python package name |
+| `package_name` | Repo name with hyphens replaced by underscores | ASCII Python identifier used for imports and packaging. Start with a letter and end with a letter or digit. |
 | `minimum_python_version` | 3.14 | Python version used locally and in container images, and the package's minimum supported version |
 | `author_name` | Author Name | Package metadata |
 | `include_agent_scaffolding` | yes | AGENTS.md, CONTEXT.md, ADR template and optional session notes |
@@ -127,8 +127,9 @@ optional dependencies when trying or adopting it.
 
 ## Check the template
 
-From this repository, run the generation checks using the Python environment
-where Cookiecutter is installed:
+From this repository, run the generation checks in the environment where
+Cookiecutter is installed (also install `tomli` if running checks on Python
+below 3.11):
 
 ```bash
 python -m unittest discover -s tests -v

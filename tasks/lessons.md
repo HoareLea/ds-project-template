@@ -38,4 +38,4 @@
 
 ## 2026-12-08 — Generated app titles
 
-- Render user-supplied text in Python string literals with `tojson`. Cover both app scaffolds and optional examples in escaping checks; a title containing quotation marks must generate runnable Python in every selected component.
+- Use the data-science template’s `string_literal` filter for user text in Python, TOML and YAML. Round-trip quotes and non-BMP characters through the generated apps and configuration parsers. Compiling Python alone misses corrupted string values.

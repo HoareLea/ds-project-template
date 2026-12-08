@@ -3,4 +3,4 @@
 # Example https://ttdvukwdevsthlemlshared.blob.core.windows.net/my-project
 # Leave blank until a location is agreed. Keep credentials out of this file.
 # Authentication uses Entra and the active Azure CLI identity. See docs/data.md for IT roles.
-blob_project_url: {{ cookiecutter.blob_project_url | tojson }}
+blob_project_url: {{ cookiecutter.blob_project_url | string_literal }}

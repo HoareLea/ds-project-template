@@ -16,6 +16,11 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python versions below 3.11.
+    import tomli as tomllib
+
 import yaml
 from click.testing import CliRunner
 from cookiecutter.cli import main
@@ -410,7 +415,15 @@ class GenerationTests(unittest.TestCase):
                     )
 
     def test_invalid_python_package_names_fail(self):
-        for package_name in ("with-hyphens", "class", "123example", 'bad"name'):
+        for package_name in (
+            "with-hyphens",
+            "class",
+            "123example",
+            'bad"name',
+            "_analysis",
+            "analysis_",
+            "_",
+        ):
             with self.subTest(name=package_name), self.assertRaises(
                 FailedHookException
             ):
@@ -642,16 +655,45 @@ class GenerationTests(unittest.TestCase):
         self.assertNotIn("posthog", (project / "pyproject.toml").read_text())
         self.assert_rendered_python(project)
 
-    def test_apps_and_examples_escape_project_titles(self):
+    def test_apps_and_metadata_preserve_unicode_and_escapes(self):
+        title = 'An "Example" 📈 Project'
+        description = "First line\nSecond \\ line 😀\t\x7f"
+        author = 'Zoë "Z" 🛰'
         project = self.generate(
             "templates/data-science",
-            repo_name="quoted-project",
-            project_name='An "Example" Project',
+            repo_name="analysis-📈",
+            package_name="energy_analysis",
+            project_name=title,
+            description=description,
+            author_name=author,
             include_reference_examples="yes",
             include_streamlit_app="yes",
             include_fastapi_app="yes",
         )
         self.assert_rendered_python(project)
+        metadata = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+        self.assertEqual(metadata["description"], description)
+        self.assertEqual(metadata["authors"], [{"name": author}])
+        tracking = yaml.safe_load(
+            (project / "examples/mlflow/tracking.yaml").read_text()
+        )
+        self.assertEqual(tracking["experiment_name"], project.name)
+        for path in (
+            "app_fastapi/main.py",
+            "app_streamlit/app.py",
+            "examples/posthog/api.py",
+            "examples/posthog/streamlit_app.py",
+        ):
+            with self.subTest(path=path):
+                tree = ast.parse((project / path).read_text())
+                literals = [
+                    node.value
+                    for node in ast.walk(tree)
+                    if isinstance(node, ast.Constant)
+                ]
+                self.assertIn(title, literals)
+                if path.startswith("examples/"):
+                    self.assertIn(project.name, literals)
 
     def test_posthog_helper_matches_the_shared_repository_copy(self):
         project = self.generate(
