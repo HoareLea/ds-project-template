@@ -131,8 +131,9 @@ target. Keep publishing disabled for PR events when adding that separately.
 Publishing an image makes it available in ACR. A release is a separate, deliberate
 update of the relevant Container App.
 
-For the first deployment, agree the app name, resource group, owner, ingress and
-authentication with the team. Configure the app's existing registry pull access,
+For the first deployment, agree the app name, resource group, owner and ingress
+with the team. Follow [the authentication guide](authentication.md) to arrange
+employee sign-in or API access with IT. Configure the app's registry pull access,
 its target port and runtime settings. The supplied API listens on `8000`;
 Streamlit listens on `8501`. The workflow only needs registry push credentials
 and does not receive deployment permissions.

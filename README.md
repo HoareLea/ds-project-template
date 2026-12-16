@@ -20,7 +20,10 @@ work develops.
 | Starter | Contents | Typical use |
 | --- | --- | --- |
 | Data science | Python package, uv, pytest, notebooks, ignored local data folders and optional apps and agent scaffolding | Analyses, modelling and projects that may grow into deployed tools |
-| Agent-only | README, AGENTS.md, CONTEXT.md and tasks/lessons.md, with no language-specific tooling | Fast experiments using tools chosen for the project |
+| Agent-only | README, AGENTS.md, CONTEXT.md and tasks/lessons.md, with no language-specific tooling | Lightweight PoCs where the language and tools are still open |
+
+Preview the [DS project structure](<templates/data-science/{{ cookiecutter.repo_name }}/README.md#project-structure>).
+Each generated README shows the folders for the options you selected.
 
 Choose a starter directly when scripting or working from a local checkout:
 
@@ -40,7 +43,7 @@ later while keeping its existing repository and history.
 
 | Work | Starting point and additions |
 | --- | --- |
-| Fast experiment with tools still undecided | Agent-only; let the first useful result guide the tooling |
+| Proof of concept (PoC), including a quick AI-assisted experiment | Timebox one question. Use agent-only if the tools are open, or DS if the test needs notebooks, data transfers or modelling. Record the finding and next decision. |
 | One-off analysis | DS defaults; use notebooks or scripts, record input versions and publish the agreed result |
 | App or API | DS with the relevant app scaffold; enable container builds when there is an output to release |
 | ML model | DS with local training and a versioned model bundle; add shared MLflow tracking when comparing experiments across the team |

@@ -91,33 +91,51 @@ one or more outputs, publish images to ACR and release them to Container Apps.
 
 ## Project structure
 
-- `src/{{ cookiecutter.package_name }}/` contains reusable Python code.
-- `tests/` contains tests for the package.
-- `notebooks/` contains exploratory notebooks.
-- `conf/` contains version-controlled configuration, including `storage.yaml`.
-- `docs/data.md` contains data setup and transfer instructions for this project.
-- `docs/models.md` describes local model training, shared MLflow tracking and deployment.
-- `docs/deployments.md` explains opt-in container builds, publishing and releases.
-- `.github/workflow-templates/` contains the inactive container workflow template.
-- `data/01_raw/` contains local copies of original deliveries.
-- `data/02_intermediate/` contains disposable transformation results.
-- `data/03_model_input/` contains prepared model inputs.
-- `data/04_model_output/` contains local model results.
-- `models/` contains local model artefacts.
-- `references/` contains data dictionaries and explanatory material.
-{% if cookiecutter.include_streamlit_app == 'yes' %}
-- `app_streamlit/` contains the Streamlit starter.
-- `assets/` and `.streamlit/` contain Hoare Lea app assets and configuration.
-{% endif %}
-{% if cookiecutter.include_fastapi_app == 'yes' %}
-- `app_fastapi/` contains the FastAPI starter.
-{% endif %}
-{% if cookiecutter.include_agent_scaffolding == 'yes' %}
-- `AGENTS.md` records repository-specific operating instructions.
-- `CONTEXT.md` records domain concepts and data assumptions.
-- `docs/adr/` contains durable decision records.
-- `tasks/` contains optional session notes and reusable project lessons.
-{% endif %}
+```text
+{{ cookiecutter.repo_name }}/
+├── Makefile                 Project setup and development commands
+├── pyproject.toml           Package metadata and dependencies
+├── .github/
+│   ├── workflows/           Active project checks
+│   └── workflow-templates/  Opt-in container builds
+├── conf/
+│   └── storage.yaml         Project Blob location
+├── data/
+│   ├── 01_raw/              Local copies of original deliveries
+│   ├── 02_intermediate/     Disposable transformations
+│   ├── 03_model_input/      Prepared model inputs
+│   └── 04_model_output/     Results and predictions
+├── docs/
+{% if cookiecutter.include_agent_scaffolding == 'yes' -%}
+│   ├── adr/                 Decision records
+{% endif -%}
+│   ├── data.md              Data setup and transfers
+│   ├── models.md            Training, tracking and model publication
+│   ├── deployments.md       Container builds and releases
+│   └── authentication.md   Employee sign-in and API access
+{% if cookiecutter.include_fastapi_app == 'yes' -%}
+├── app_fastapi/             API and Dockerfile
+{% endif -%}
+{% if cookiecutter.include_streamlit_app == 'yes' -%}
+├── app_streamlit/           Streamlit app and Dockerfile
+├── assets/                  App branding and images
+├── .streamlit/              Streamlit configuration
+{% endif -%}
+{% if cookiecutter.include_reference_examples == 'yes' -%}
+├── examples/                Worked reference examples
+{% endif -%}
+{% if cookiecutter.include_agent_scaffolding == 'yes' -%}
+├── AGENTS.md                Repository instructions
+├── CONTEXT.md               Domain vocabulary and assumptions
+├── tasks/                   Session notes and lessons
+{% endif -%}
+├── models/                  Local model artefacts
+├── notebooks/               Exploratory notebooks
+├── references/              Data dictionaries and supporting material
+├── scripts/                 Blob transfers and GitHub label setup
+├── src/{{ cookiecutter.package_name }}/    Reusable Python code
+└── tests/                   Package tests
+```
 
 ## Project data
 
