@@ -1,0 +1,6 @@
+[
+  {"name": "bug", "color": "d73a4a", "description": "Existing behaviour needs correcting"},
+  {"name": "investigation", "color": "0e8a16", "description": "A question needs evidence or a decision"},
+  {"name": "blocked", "color": "b60205", "description": "Progress needs an action or dependency"},
+  {"name": "priority: high", "color": "fbca04", "description": "Needs attention ahead of ordinary repository work"}
+]

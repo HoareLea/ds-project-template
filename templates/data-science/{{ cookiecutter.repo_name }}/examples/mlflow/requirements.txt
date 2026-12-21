@@ -1,0 +1,4 @@
+-r ../models/requirements.txt
+mlflow-skinny==3.18.0
+azureml-mlflow==1.62.0.post7
+azure-identity==1.27.1
